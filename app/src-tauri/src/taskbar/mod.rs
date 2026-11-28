@@ -24,6 +24,7 @@ const WIDGET_LABEL_PREFIX: &str = "widget";
 /// Quand Explorer redémarre, Windows détruit la fenêtre accrochée à la barre sans que Tauri le
 /// sache : le nom reste réservé et une nouvelle fenêtre du même nom est refusée
 /// (« a webview with label `widget` already exists »). Chaque recréation prend donc un nom neuf.
+/// Voir https://github.com/airtaxi/Deskband11Lib/issues/3.
 static WIDGET_GENERATION: AtomicU32 = AtomicU32::new(0);
 
 fn widget_label(generation: u32) -> String {

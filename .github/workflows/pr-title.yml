@@ -1,0 +1,27 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Titre Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      # Le titre devient le message du commit (fusion « squash »). Il passe par une variable
+      # d'environnement, jamais interpolé dans le script, pour éviter toute injection.
+      - name: Vérifier le titre
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: [^ ].*$'
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "Titre valide : $TITLE"
+          else
+            echo "::error::Le titre doit suivre Conventional Commits, par ex. « feat(widget): afficher la jauge hebdo »."
+            exit 1
+          fi

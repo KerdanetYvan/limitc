@@ -299,7 +299,7 @@ Accroche, capture ou GIF des thèmes sombre et clair, prérequis, installation e
 
 ### CI (`ci.yml`, sur chaque PR, runner Windows)
 ESLint, Prettier, `tsc --noEmit`, Vitest, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `claude plugin validate --strict ./plugin`, `claude plugin validate .`, `claude plugin test`, cohérence des numéros de version, build Tauri sans signature.
-**[À VÉRIFIER]** : installation et exécution de la CLI `claude` en CI.
+~~**[À VÉRIFIER]**~~ Vérifié en phase 0 : la CLI `claude` s'installe avec `npm install -g @anthropic-ai/claude-code` sur le runner Windows, et `claude plugin validate` / `claude plugin test` tournent sans compte connecté. Les titres de PR sont vérifiés par `pr-title.yml`.
 
 Actions tierces épinglées par SHA, permissions `contents: read` par défaut.
 
