@@ -1,4 +1,5 @@
 mod taskbar;
+mod usage;
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::{AppHandle, Emitter, Runtime};
@@ -51,12 +52,15 @@ pub fn run() {
     let builder = taskbar::register_plugin(builder);
 
     builder
+        .invoke_handler(tauri::generate_handler![usage::get_usage])
         .on_menu_event(|app, event| {
             if event.id() == QUIT_MENU_ID {
                 app.exit(0);
             }
         })
         .setup(|app| {
+            // Avant le widget : sa page demande l'état dès son chargement.
+            usage::start(app.handle());
             let handle = app.handle().clone();
             taskbar::start(app.handle(), move |event| on_pointer(&handle, event))?;
             Ok(())

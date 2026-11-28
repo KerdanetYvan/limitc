@@ -25,6 +25,17 @@ pnpm tauri dev      # runs the widget in your taskbar with hot reload
 pnpm bundle         # builds the NSIS installer
 ```
 
+### Demo mode
+
+The app reads readings from `%LOCALAPPDATA%\LimitC` unless `LIMITC_DATA_DIR` points elsewhere. To try the widget without Claude Code:
+
+```powershell
+node scripts/demo-readings.mjs C:\temp\limitc-demo normal   # or session-epuisee, hebdo-epuisee, expiree, attente
+cd app; $env:LIMITC_DATA_DIR = "C:\temp\limitc-demo"; pnpm tauri dev
+```
+
+Running the script again with another scenario updates the widget live. While `pnpm tauri dev` runs, `http://localhost:1420/?gallery` shows every widget state in both themes.
+
 ## Repository layout
 
 - `app/src/`: React UI (TypeScript, CSS Modules)
