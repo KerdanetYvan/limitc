@@ -19,8 +19,8 @@ The interface is in French in v1.
 ## Requirements
 
 - Windows 11 with a horizontal taskbar (main screen only in v1)
-- Claude Code with a subscription, used from the terminal, the VS Code extension or the desktop app
-- Tested with Claude Code 2.1.332
+- Claude Code with a subscription, used from the terminal, the VS Code extension or the desktop app's Code tab
+- Tested with Claude Code 2.1.332 (terminal, VS Code) and 2.1.330 (bundled in the desktop app)
 
 ## Install
 
@@ -52,7 +52,7 @@ The installer is not code-signed yet, so Microsoft Defender SmartScreen warns yo
 
 ## Known limitations
 
-- Usage from claude.ai (web or chat) only shows up at your next activity in Claude Code.
+- Usage from the Chat tab, Cowork or claude.ai does count toward your limits, but only shows up at Claude Code's next response on your PC (terminal, VS Code or the desktop app's Code tab). Those conversations run on Anthropic's servers, so the plugin cannot see them.
 - API key users have no 5-hour or weekly limits, so there is nothing to show.
 - Without Claude Code, the widget stays on its waiting screen.
 - Not supported in v1: macOS, Linux, Windows 10, Claude Code running inside WSL, vertical taskbars.
