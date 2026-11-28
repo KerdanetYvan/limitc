@@ -13,6 +13,8 @@ export default defineConfig({
   },
   build: {
     target: "es2022",
+    // Pas d'images en data: URL : la CSP n'autorise que les fichiers servis par l'app.
+    assetsInlineLimit: 0,
   },
   test: {
     environment: "jsdom",

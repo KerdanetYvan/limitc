@@ -24,4 +24,10 @@ Un mod Claude Code (hooks en JavaScript) qui, à chaque mesure de la session, é
 
 React + TypeScript + CSS Modules. Le thème (`data-theme` sur `<html>`) est posé par Rust d'après le thème **système** de Windows, celui de la barre des tâches, qui peut différer du thème des applications.
 
+- `usage/types.ts` : `UsageState`, l'état normalisé envoyé par Rust (SPEC §4). `usage/demo.ts` : données fictives, une par situation de la maquette.
+- `widget/widgetView.ts` : logique pure qui choisit l'état du widget (jauges, limite épuisée, en attente) ; `widget/format.ts` : pourcentages et comptes à rebours. Testés avec Vitest.
+- `widget/Widget.tsx`, `widget/Gauge.tsx` : le widget « Empilé » (Figma `6:323`) et la jauge (`6:282`). Les icônes SVG viennent de Figma, telles quelles (`assets/icons/`).
+- `hooks/useNow.ts` : l'heure, rafraîchie chaque minute pour les comptes à rebours.
+- `dev/Gallery.tsx` : en développement seulement, `http://localhost:1420/?gallery` affiche tous les états dans les deux thèmes, pour comparer avec Figma.
+
 La webview n'a aucun accès au système de fichiers : tout passe par Rust.

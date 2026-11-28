@@ -1,0 +1,25 @@
+/* Figma 6:282 : 6 px de haut, rayon 3, piste `usage-track`. */
+.track {
+  position: relative;
+  flex: 1 0 0;
+  min-width: 1px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--usage-track);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--usage-session);
+}
+
+.fill[data-limit="weekly"] {
+  background: var(--usage-weekly);
+}
+
+.fill[data-critical="true"] {
+  background: var(--usage-critical);
+}

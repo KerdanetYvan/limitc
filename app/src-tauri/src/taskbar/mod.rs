@@ -64,7 +64,9 @@ pub fn start<R: Runtime>(
     app: &AppHandle<R>,
     on_pointer: impl Fn(PointerEvent) + 'static,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    use tauri_plugin_deskband11lib::{TaskbarContentHostOptions, TaskbarWindowController};
+    use tauri_plugin_deskband11lib::{
+        TaskbarContentHostOptions, TaskbarContentPlacement, TaskbarWindowController,
+    };
 
     input::install(move |event| {
         on_pointer(match event {
@@ -79,6 +81,8 @@ pub fn start<R: Runtime>(
     TaskbarWindowController::new(app, create_widget_window)
         .options(TaskbarContentHostOptions {
             preferred_width: Some(PREFERRED_WIDTH),
+            // Comme dans la barre de référence Figma (3:130) : à gauche, juste après le module météo.
+            placement: Some(TaskbarContentPlacement::LeftEdge),
             ..Default::default()
         })
         .on_event(|_, event| log::info!("barre des tâches : {event:?}"))

@@ -1,6 +1,7 @@
-/* Tokens de la SPEC §6. `data-theme` est posé par Rust d'après le thème système de Windows. */
+/* Tokens de la SPEC §6. `data-theme` est posé sur <html> par Rust d'après le thème système de
+   Windows ; il peut aussi être posé sur un élément (galerie de développement). */
 :root,
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --bg: rgb(32 32 32 / 96%);
   --border: rgb(255 255 255 / 8%);
   --hover: rgb(255 255 255 / 7%);
@@ -13,7 +14,7 @@
   --flyout: #2c2c2c;
 }
 
-:root[data-theme="light"] {
+[data-theme="light"] {
   --bg: rgb(243 243 243 / 96%);
   --border: rgb(0 0 0 / 8%);
   --hover: rgb(255 255 255 / 70%);

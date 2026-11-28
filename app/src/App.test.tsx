@@ -16,22 +16,31 @@ import { App, POINTER_EVENT } from "./App";
 const pointer = (payload: string) =>
   act(() => listeners.get(POINTER_EVENT)?.({ payload }));
 
-describe("App (phase 0)", () => {
+describe("App (phase 2, données fictives)", () => {
   beforeEach(() => listeners.clear());
   afterEach(cleanup);
 
-  it("compte les clics signalés par Rust", () => {
+  it("démarre sur les jauges", () => {
     render(<App />);
-    pointer("click");
-    expect(screen.getByText(/1 clic/)).toBeTruthy();
+    expect(screen.getByText("5 h")).toBeTruthy();
+    expect(screen.getByText("7 j")).toBeTruthy();
+  });
+
+  it("passe à l'état fictif suivant à chaque clic", () => {
+    render(<App />);
+    pointer("click"); // jauges sans limite hebdo
+    expect(screen.queryByText("7 j")).toBeNull();
+    pointer("click"); // session épuisée
+    expect(screen.getByText("Réinitialisation")).toBeTruthy();
   });
 
   it("suit le survol signalé par Rust", () => {
-    render(<App />);
-    const widget = screen.getByText(/LimitC/);
+    const { container } = render(<App />);
+    const widget = () =>
+      container.querySelector<HTMLElement>("[data-hovered]")!;
     pointer("enter");
-    expect(widget.dataset.hovered).toBe("true");
+    expect(widget().dataset.hovered).toBe("true");
     pointer("leave");
-    expect(widget.dataset.hovered).toBe("false");
+    expect(widget().dataset.hovered).toBe("false");
   });
 });
