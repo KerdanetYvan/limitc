@@ -6,6 +6,8 @@ dist/
 # Rust / Tauri
 app/src-tauri/target/
 app/src-tauri/gen/schemas/
+# Copiée avant le build de l'installeur (scripts/prepare-deskband-dll.mjs)
+app/src-tauri/resources/deskband11lib.dll
 
 # Mod Claude Code : types générés par le moteur
 plugin/.claude-plugin/types/
