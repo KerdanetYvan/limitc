@@ -1,0 +1,119 @@
+/* Figma 6:323, variante « Empilé » : 180 × 40, rayon 4, marges latérales 8. */
+.widget {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 180px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 4px;
+  line-height: normal;
+}
+
+.widget[data-hovered="true"] {
+  background: var(--hover);
+}
+
+/* Jauges : deux lignes empilées, espacées de 2 px. */
+.widget[data-kind="gauges"] {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.label {
+  flex-shrink: 0;
+  width: 18px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.value {
+  flex-shrink: 0;
+  width: 34px;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--text);
+}
+
+/* États « épuisée » et « en attente » : icône puis deux lignes de texte. */
+.text {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.caption {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.headline {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Icône Figma utilisée comme masque, colorée par le thème (voir ThemedIcon). */
+.themedIcon {
+  display: block;
+  background: var(--usage-session);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+/* Figma 9:618 dans un emplacement de 28 px (le SVG déborde de 1,75 % vers le haut). */
+.exhaustedIcon {
+  position: relative;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.exhaustedIcon .themedIcon {
+  position: absolute;
+  inset: -1.75% 0 0 0;
+}
+
+/* Figma 16:858 dans un emplacement de 26 px : la prise (14 × 38) est tournée de 45°. */
+.waitingIcon {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+}
+
+.waitingIcon .themedIcon {
+  flex-shrink: 0;
+  width: 11.37px;
+  height: 30.87px;
+  transform: rotate(45deg);
+}
+
+/* Figma 22:880 : 6 px, coin haut droit, à 1 px du bord. */
+.updateDot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+}
+
+.updateDot .themedIcon {
+  width: 100%;
+  height: 100%;
+}
