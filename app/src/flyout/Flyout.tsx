@@ -123,7 +123,7 @@ export const Flyout = forwardRef<HTMLDivElement, FlyoutProps>(function Flyout(
           <p className={styles.sectionTitle}>
             7 derniers jours · cumul de la limite hebdo
           </p>
-          <WeeklyChart now={now} />
+          <WeeklyChart history={usage.history} now={now} />
         </>
       )}
 

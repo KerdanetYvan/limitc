@@ -37,6 +37,8 @@ pub struct HistorySample {
 #[serde(rename_all = "camelCase")]
 pub struct UsageState {
     pub updated_at: Option<i64>,
+    /// Le mod a écrit au moins un relevé, même sans limite (étape 2 du premier lancement).
+    pub has_sessions: bool,
     pub plugin_outdated: bool,
     pub session: Option<Limit>,
     pub weekly: Option<Limit>,
@@ -145,6 +147,7 @@ pub fn aggregate(readings: &[Reading], now: i64) -> Aggregate {
     Aggregate {
         state: UsageState {
             updated_at,
+            has_sessions: !readings.is_empty(),
             plugin_outdated: plugin_outdated(readings),
             session: shown(Slot::Session),
             weekly: shown(Slot::Weekly),
@@ -337,6 +340,13 @@ mod tests {
                 context_percent: 10.0
             })
         );
+    }
+
+    #[test]
+    fn signale_un_releve_meme_sans_limite() {
+        let state = aggregate(&[reading("flash", NOW, Status::Active, vec![])], NOW).state;
+        assert!(state.has_sessions);
+        assert!(!aggregate(&[], NOW).state.has_sessions);
     }
 
     #[test]

@@ -1,4 +1,7 @@
+/* Figma 13:698. L'ancienne fenêtre est grise (#9A9A9A), la fenêtre en cours orange (session). */
 .chart {
+  --chart-old: #9a9a9a;
+
   display: block;
   flex-shrink: 0;
   overflow: visible;
@@ -14,4 +17,45 @@
 .axis {
   font-size: 9px;
   fill: var(--text-secondary);
+}
+
+.lastLabel {
+  font-size: 9px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+/* Aires sous les courbes : 15 % d'opacité. */
+.area {
+  fill: var(--chart-old);
+  opacity: 0.15;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-old);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.point {
+  fill: var(--chart-old);
+}
+
+.area[data-current="true"],
+.point[data-current="true"] {
+  fill: var(--usage-session);
+}
+
+.line[data-current="true"] {
+  stroke: var(--usage-session);
+}
+
+/* Chute du reset : pointillés 3 4 (SPEC §8), 1,5 px comme la maquette. */
+.reset {
+  stroke: var(--chart-old);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
 }

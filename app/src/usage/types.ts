@@ -4,6 +4,8 @@ export type Limit = { percent: number; resetsAt: number };
 /** État normalisé envoyé par Rust (SPEC §4). */
 export type UsageState = {
   updatedAt: number | null;
+  /** Le mod a écrit au moins un relevé, même sans limite (étape 2 du premier lancement). */
+  hasSessions: boolean;
   pluginOutdated: boolean;
   session: Limit | null;
   weekly: Limit | null;
@@ -14,6 +16,7 @@ export type UsageState = {
 
 export const EMPTY_USAGE: UsageState = {
   updatedAt: null,
+  hasSessions: false,
   pluginOutdated: false,
   session: null,
   weekly: null,

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { PLUGIN_INSTALL_COMMAND } from "../constants";
 import { useNow } from "../hooks/useNow";
+import { Onboarding } from "../onboarding/Onboarding";
 import { useUsage } from "../usage/useUsage";
 import { Flyout, type FlyoutTab } from "./Flyout";
 import styles from "./FlyoutApp.module.css";
@@ -11,23 +13,16 @@ const send = (command: string, args?: Record<string, unknown>) =>
 /**
  * Fenêtre du flyout. Rust décide quand l'ouvrir et la fermer (survol, épinglage) ; la page lui
  * signale la souris sur le panneau, la touche Échap et la hauteur du panneau.
+ *
+ * Tant qu'aucune limite n'est connue, le flyout affiche le premier lancement (SPEC §9) à la
+ * place de ses onglets ; il bascule sur les limites dès le premier relevé.
  */
 export function FlyoutApp() {
   const now = useNow();
   const usage = useUsage();
   const [tab, setTab] = useState<FlyoutTab>("now");
-  const panel = useRef<HTMLDivElement>(null);
-
-  // La fenêtre prend la hauteur du panneau (au moins 465, plus avec un bandeau).
-  useEffect(() => {
-    const element = panel.current;
-    if (!element) return;
-    const observer = new ResizeObserver(() =>
-      send("flyout_resize", { height: element.offsetHeight }),
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  const [copied, setCopied] = useState(false);
+  const panel = usePanelHeight();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -52,6 +47,16 @@ export function FlyoutApp() {
     };
   }, []);
 
+  const copy = () => {
+    void navigator.clipboard
+      .writeText(PLUGIN_INSTALL_COMMAND)
+      .then(() => setCopied(true))
+      .catch(() => {});
+  };
+
+  // Rien tant que Rust n'a pas répondu : évite d'afficher l'accueil une fraction de seconde.
+  if (usage === null) return null;
+
   return (
     <div className={styles.window}>
       <div
@@ -59,14 +64,41 @@ export function FlyoutApp() {
         onMouseEnter={() => send("flyout_pointer", { inside: true })}
         onMouseLeave={() => send("flyout_pointer", { inside: false })}
       >
-        <Flyout
-          ref={panel}
-          usage={usage}
-          now={now}
-          tab={tab}
-          onTabChange={setTab}
-        />
+        {usage.updatedAt === null ? (
+          <Onboarding
+            ref={panel}
+            usage={usage}
+            copied={copied}
+            onCopy={copy}
+            onHelp={() => send("open_help")}
+          />
+        ) : (
+          <Flyout
+            ref={panel}
+            usage={usage}
+            now={now}
+            tab={tab}
+            onTabChange={setTab}
+          />
+        )}
       </div>
     </div>
   );
+}
+
+/**
+ * La fenêtre prend la hauteur du panneau affiché (au moins 465 pour le flyout, plus avec un
+ * bandeau ; moins pour le premier lancement). Le panneau change selon l'état : on observe
+ * celui qui est monté.
+ */
+function usePanelHeight() {
+  const observer = useRef<ResizeObserver | null>(null);
+  return useCallback((element: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    if (!element) return;
+    observer.current = new ResizeObserver(() =>
+      send("flyout_resize", { height: element.offsetHeight }),
+    );
+    observer.current.observe(element);
+  }, []);
 }

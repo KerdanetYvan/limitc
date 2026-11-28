@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useNow } from "./hooks/useNow";
+import { EMPTY_USAGE } from "./usage/types";
 import { useUsage } from "./usage/useUsage";
 import { Widget } from "./widget/Widget";
 import { widgetView } from "./widget/widgetView";
@@ -12,7 +13,7 @@ export type PointerAction = "enter" | "leave" | "click";
 
 export function App() {
   const now = useNow();
-  const usage = useUsage();
+  const usage = useUsage() ?? EMPTY_USAGE;
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {

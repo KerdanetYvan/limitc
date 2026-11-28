@@ -1,4 +1,5 @@
 mod flyout;
+mod onboarding;
 mod taskbar;
 mod usage;
 
@@ -51,7 +52,7 @@ pub fn run() {
             ])
             .build(),
     );
-    let builder = taskbar::register_plugin(builder);
+    let builder = taskbar::register_plugin(builder).plugin(tauri_plugin_opener::init());
 
     builder
         .invoke_handler(tauri::generate_handler![
@@ -60,6 +61,7 @@ pub fn run() {
             flyout::flyout_close,
             flyout::flyout_blur,
             flyout::flyout_resize,
+            onboarding::open_help,
         ])
         .on_menu_event(|app, event| {
             if event.id() == QUIT_MENU_ID {
@@ -68,8 +70,9 @@ pub fn run() {
         })
         .setup(|app| {
             // Avant le widget : sa page demande l'état dès son chargement.
-            usage::start(app.handle());
+            let initial = usage::start(app.handle());
             flyout::setup(app.handle())?;
+            onboarding::open_at_startup(app.handle(), &initial);
             let handle = app.handle().clone();
             taskbar::start(app.handle(), move |event| on_pointer(&handle, event))?;
             Ok(())
