@@ -18,7 +18,13 @@ Un mod Claude Code (hooks en JavaScript) qui, à chaque mesure de la session, é
 - `deskband11lib.dll` : bibliothèque native livrée dans les sources de la crate `deskband11lib`. En développement, la crate la trouve seule. Pour l'installeur, `scripts/prepare-deskband-dll.mjs` (lancé par `pnpm bundle`) la copie depuis ces sources, à la version de `Cargo.lock`, dans `src-tauri/resources/`. On ne s'appuie pas sur la copie faite par le script de build de la crate : elle atterrit au mauvais endroit avec Cargo récent ([issue #2](https://github.com/airtaxi/Deskband11Lib/issues/2)) et n'a pas lieu quand le cache de la CI évite de relancer ce script.
 - `tauri.release.conf.json` : ajouts à la config pour l'installeur (la DLL). Séparé, car Tauri vérifie la présence des fichiers dès la compilation, y compris en debug.
 
-À venir (phase 3) : lecture et agrégation des relevés, historique, événement `usage://update` et commande `get_usage`.
+- `src/usage/` : les données d'usage (SPEC §4).
+  - `reading.rs` : format des relevés, lu avec tolérance (champs inconnus ignorés, champs absents par défaut).
+  - `scanner.rs` : lecture du dossier `sessions`, cache par fichier, relecture d'un JSON à moitié écrit après 200 ms, suppression des relevés de plus de 8 jours.
+  - `aggregate.rs` : fonction pure qui fusionne les relevés de toutes les sessions en `UsageState` (reset le plus lointain, fenêtre expirée à 0 %, session en cours, `kind` inconnus).
+  - `history.rs` : `history.json`, un échantillon par changement de la limite hebdo, 14 jours, écriture atomique.
+  - `mod.rs` : fil de surveillance (`notify`, plus une relecture toutes les 30 s), commande `get_usage` et événement `usage://update`.
+  - `LIMITC_DATA_DIR` remplace `%LOCALAPPDATA%\LimitC` : c'est le mode démo, alimenté par `scripts/demo-readings.mjs`.
 
 ## L'UI (`app/src/`)
 
