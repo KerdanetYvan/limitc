@@ -25,6 +25,10 @@ Un mod Claude Code (hooks en JavaScript) qui, à chaque mesure de la session, é
   - `history.rs` : `history.json`, un échantillon par changement de la limite hebdo, 14 jours, écriture atomique.
   - `mod.rs` : fil de surveillance (`notify`, plus une relecture toutes les 30 s), commande `get_usage` et événement `usage://update`.
   - `LIMITC_DATA_DIR` remplace `%LOCALAPPDATA%\LimitC` : c'est le mode démo, alimenté par `scripts/demo-readings.mjs`.
+- `src/flyout.rs` : la fenêtre du flyout (SPEC §8). Machine à états pure et testée (survol, délai de fermeture de 300 ms, épinglage au clic, Échap, clic ailleurs) et placement au-dessus du widget. Le flyout s'affiche sans prendre le focus ; épinglé, il le prend malgré le verrou de premier plan de Windows (`taskbar::activate`).
+- `src/onboarding.rs` : la fenêtre de premier lancement (SPEC §9), ouverte au démarrage tant qu'aucune limite n'est connue, et la commande « Aide » (README, via `tauri-plugin-opener`).
+
+Trois pages web, une par fenêtre : `index.html` (widget), `flyout.html`, `onboarding.html`.
 
 ## L'UI (`app/src/`)
 
@@ -33,7 +37,9 @@ React + TypeScript + CSS Modules. Le thème (`data-theme` sur `<html>`) est pos�
 - `usage/types.ts` : `UsageState`, l'état normalisé envoyé par Rust (SPEC §4). `usage/demo.ts` : données fictives, une par situation de la maquette.
 - `widget/widgetView.ts` : logique pure qui choisit l'état du widget (jauges, limite épuisée, en attente) ; `widget/format.ts` : pourcentages et comptes à rebours. Testés avec Vitest.
 - `widget/Widget.tsx`, `widget/Gauge.tsx` : le widget « Empilé » (Figma `6:323`) et la jauge (`6:282`). Les icônes SVG viennent de Figma, telles quelles (`assets/icons/`).
+- `flyout/` : le flyout (Figma `11:742`). `format.ts` (rythme, lignes de réinitialisation, âge, nom du modèle) et `chart.ts` (géométrie de la courbe 7 jours de part et d'autre d'un reset) sont purs et testés ; `WeeklyChart.tsx` dessine la courbe en SVG fait main.
+- `onboarding/` : le premier lancement (Figma `15:770`) ; la commande copiée est dans `constants.ts`.
 - `hooks/useNow.ts` : l'heure, rafraîchie chaque minute pour les comptes à rebours.
-- `dev/Gallery.tsx` : en développement seulement, `http://localhost:1420/?gallery` affiche tous les états dans les deux thèmes, pour comparer avec Figma.
+- `dev/Gallery.tsx` : en développement seulement, `?gallery` (widget), `?gallery=flyout` et `?gallery=onboarding` affichent tous les états dans les deux thèmes, pour comparer avec Figma.
 
 La webview n'a aucun accès au système de fichiers : tout passe par Rust.

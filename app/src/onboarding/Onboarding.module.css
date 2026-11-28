@@ -1,0 +1,148 @@
+/* Figma 15:770 : 320 de large, rayon 8, marges 16, blocs espacés de 14 (comme le flyout). */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 320px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--flyout);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  color: var(--text);
+  line-height: normal;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.secondary {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.separator {
+  flex-shrink: 0;
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--border);
+}
+
+/* Étape (Figma 15:748 / 15:755 / 15:761) : pastille de 22, texte, espacés de 12. */
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.badge {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.step[data-state="current"] .badge {
+  background: var(--usage-session);
+  color: var(--bg);
+}
+
+.step[data-state="todo"] .badge {
+  background: var(--usage-track);
+  color: var(--text-secondary);
+}
+
+.stepText {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 1px;
+}
+
+.stepTitle {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stepDescription {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.step[data-state="todo"] .stepTitle {
+  color: var(--text-secondary);
+}
+
+/* Commande (Figma 15:787) : alignée sur le texte des étapes (22 + 12). */
+.command {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 34px;
+}
+
+.code {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 10px;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* Bouton (Figma 15:768). */
+.button {
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--usage-session);
+  color: var(--bg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.button:focus-visible,
+.help:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.help {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--usage-session);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}

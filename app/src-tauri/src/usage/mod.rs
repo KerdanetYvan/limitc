@@ -59,29 +59,42 @@ fn data_dir() -> Option<PathBuf> {
     std::env::var_os("LOCALAPPDATA").map(|base| PathBuf::from(base).join("LimitC"))
 }
 
-/// Enregistre l'état partagé et démarre la surveillance. Une erreur ici laisse le widget en
-/// attente sans empêcher l'app de démarrer.
-pub fn start<R: Runtime>(app: &AppHandle<R>) {
+/// Enregistre l'état partagé, fait une première lecture (le démarrage en a besoin pour savoir
+/// s'il faut afficher le premier lancement) puis démarre la surveillance. Une erreur ici laisse
+/// le widget en attente sans empêcher l'app de démarrer.
+pub fn start<R: Runtime>(app: &AppHandle<R>) -> UsageState {
     app.manage(UsageStore(Mutex::new(UsageState::default())));
-    if let Err(error) = spawn_watcher(app) {
-        log::error!("surveillance des relevés impossible : {error}");
+    match spawn_watcher(app) {
+        Ok(state) => state,
+        Err(error) => {
+            log::error!("surveillance des relevés impossible : {error}");
+            UsageState::default()
+        }
     }
 }
 
-fn spawn_watcher<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn Error>> {
+fn spawn_watcher<R: Runtime>(app: &AppHandle<R>) -> Result<UsageState, Box<dyn Error>> {
     let dir = data_dir().ok_or("LOCALAPPDATA introuvable")?;
     let sessions = dir.join("sessions");
     fs::create_dir_all(&sessions)?;
     log::info!("relevés lus dans {}", sessions.display());
 
+    let mut refresher = Refresher {
+        scanner: Scanner::new(sessions.clone()),
+        history_path: dir.join("history.json"),
+        history: history::load(&dir.join("history.json")),
+        logged_kinds: HashSet::new(),
+    };
+    let initial = refresher.refresh(app);
+
     let app = app.clone();
     thread::Builder::new()
         .name("usage".into())
-        .spawn(move || run(&app, &dir, sessions))?;
-    Ok(())
+        .spawn(move || run(&app, &sessions, refresher))?;
+    Ok(initial)
 }
 
-fn run<R: Runtime>(app: &AppHandle<R>, dir: &Path, sessions: PathBuf) {
+fn run<R: Runtime>(app: &AppHandle<R>, sessions: &Path, mut refresher: Refresher) {
     let (sender, receiver) = mpsc::channel();
     let watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
         if event.is_ok() {
@@ -89,7 +102,7 @@ fn run<R: Runtime>(app: &AppHandle<R>, dir: &Path, sessions: PathBuf) {
         }
     })
     .and_then(|mut watcher| {
-        watcher.watch(&sessions, RecursiveMode::NonRecursive)?;
+        watcher.watch(sessions, RecursiveMode::NonRecursive)?;
         Ok(watcher)
     });
     // Sans surveillance, le récepteur est déconnecté et on retombe sur la relecture périodique.
@@ -97,15 +110,7 @@ fn run<R: Runtime>(app: &AppHandle<R>, dir: &Path, sessions: PathBuf) {
         .inspect_err(|error| log::warn!("surveillance du dossier impossible : {error}"))
         .ok();
 
-    let mut refresher = Refresher {
-        scanner: Scanner::new(sessions),
-        history_path: dir.join("history.json"),
-        history: history::load(&dir.join("history.json")),
-        logged_kinds: HashSet::new(),
-    };
-
     loop {
-        refresher.refresh(app);
         match receiver.recv_timeout(RESCAN_INTERVAL) {
             Ok(()) => {
                 thread::sleep(DEBOUNCE);
@@ -114,6 +119,7 @@ fn run<R: Runtime>(app: &AppHandle<R>, dir: &Path, sessions: PathBuf) {
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => thread::sleep(RESCAN_INTERVAL),
         }
+        refresher.refresh(app);
     }
 }
 
@@ -125,7 +131,8 @@ struct Refresher {
 }
 
 impl Refresher {
-    fn refresh<R: Runtime>(&mut self, app: &AppHandle<R>) {
+    /// Relit les relevés, met l'état à jour, l'envoie à l'UI s'il a changé et le renvoie.
+    fn refresh<R: Runtime>(&mut self, app: &AppHandle<R>) -> UsageState {
         let now = SystemTime::now();
         let now_ms = now
             .duration_since(UNIX_EPOCH)
@@ -154,14 +161,15 @@ impl Refresher {
 
         let store = app.state::<UsageStore>();
         let Ok(mut current) = store.0.lock() else {
-            return;
+            return state;
         };
         if *current != state {
             *current = state.clone();
             drop(current);
-            if let Err(error) = app.emit(UPDATE_EVENT, state) {
+            if let Err(error) = app.emit(UPDATE_EVENT, &state) {
                 log::warn!("état non envoyé à l'UI : {error}");
             }
         }
+        state
     }
 }

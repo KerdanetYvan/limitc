@@ -19,9 +19,13 @@ export default defineConfig({
     target: "es2022",
     // Pas d'images en data: URL : la CSP n'autorise que les fichiers servis par l'app.
     assetsInlineLimit: 0,
-    // Deux pages : le widget (index.html) et le flyout (flyout.html).
+    // Trois pages : le widget, le flyout et le premier lancement.
     rollupOptions: {
-      input: { widget: page("index"), flyout: page("flyout") },
+      input: {
+        widget: page("index"),
+        flyout: page("flyout"),
+        onboarding: page("onboarding"),
+      },
     },
   },
   test: {

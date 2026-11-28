@@ -1,40 +1,25 @@
+import type { UsageState } from "../usage/types";
+import { CHART, buildChart } from "./chart";
 import styles from "./WeeklyChart.module.css";
 
-const DAY = 24 * 60 * 60_000;
-
-/** Géométrie de la courbe (Figma 13:698) : 288 × 180. */
-export const CHART = {
-  width: 288,
-  height: 180,
-  left: 28,
-  right: 282,
-  /** Ordonnées des repères 100 %, 50 % et 0 %. */
-  top: 18,
-  bottom: 156,
-  /** Abscisse du premier et du dernier jour. */
-  firstDay: 40,
-  lastDay: 276,
-} as const;
-
-const dayX = (index: number) =>
-  CHART.firstDay + (index * (CHART.lastDay - CHART.firstDay)) / 6;
 const percentY = (percent: number) =>
   CHART.bottom - (percent / 100) * (CHART.bottom - CHART.top);
 
-/** Les 7 derniers jours, aujourd'hui compris, en abrégé (« dim. »). */
-export function lastSevenDays(now: number): string[] {
-  return Array.from({ length: 7 }, (_, i) =>
-    new Date(now - (6 - i) * DAY).toLocaleDateString("fr-FR", {
-      weekday: "short",
-    }),
-  );
-}
+type WeeklyChartProps = {
+  history: UsageState["history"];
+  now: number;
+};
 
 /**
- * Courbe « 7 derniers jours · cumul de la limite hebdo » (SPEC §8), en SVG fait main.
- * Phase 4 : axes et jours. Les points, les aires et le reset arrivent en phase 5.
+ * Courbe « 7 derniers jours · cumul de la limite hebdo » (SPEC §8, Figma 13:698), en SVG fait
+ * main : repères 0 / 50 / 100 %, un point par jour, l'ancienne fenêtre en gris, la chute du reset
+ * en pointillés, la fenêtre en cours en orange, les aires à 15 %.
  */
-export function WeeklyChart({ now }: { now: number }) {
+export function WeeklyChart({ history, now }: WeeklyChartProps) {
+  const chart = buildChart(history, now);
+  const dayX = (i: number) =>
+    CHART.firstDay + (i * (CHART.lastDay - CHART.firstDay)) / 6;
+
   return (
     <svg
       className={styles.chart}
@@ -63,7 +48,7 @@ export function WeeklyChart({ now }: { now: number }) {
           </text>
         </g>
       ))}
-      {lastSevenDays(now).map((day, i) => (
+      {chart.days.map((day, i) => (
         <text
           key={i}
           className={styles.axis}
@@ -74,6 +59,61 @@ export function WeeklyChart({ now }: { now: number }) {
           {day}
         </text>
       ))}
+
+      {chart.series.map((series, i) => (
+        <path
+          key={`area-${i}`}
+          className={styles.area}
+          data-current={series.current}
+          d={series.area}
+        />
+      ))}
+      {chart.resets.map((reset, i) => (
+        <g key={`reset-${i}`}>
+          <line
+            className={styles.reset}
+            x1={reset.x}
+            x2={reset.x}
+            y1={reset.top}
+            y2={CHART.bottom}
+          />
+          <text className={styles.axis} x={reset.x + 4} y={reset.top - 9}>
+            Reset
+          </text>
+        </g>
+      ))}
+      {chart.series.map((series, i) => (
+        <path
+          key={`line-${i}`}
+          className={styles.line}
+          data-current={series.current}
+          d={series.line}
+        />
+      ))}
+      {chart.series.flatMap((series, i) =>
+        series.points.map((point, j) => {
+          const isLast = point === chart.last;
+          return (
+            <g key={`point-${i}-${j}`}>
+              <circle
+                className={styles.point}
+                data-current={series.current}
+                cx={point.x}
+                cy={point.y}
+                r={isLast ? 4 : 2.5}
+              />
+              <text
+                className={isLast ? styles.lastLabel : styles.axis}
+                x={point.x}
+                y={point.y - 8}
+                textAnchor="middle"
+              >
+                {Math.round(point.percent)}&nbsp;%
+              </text>
+            </g>
+          );
+        }),
+      )}
     </svg>
   );
 }
