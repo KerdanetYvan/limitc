@@ -1,0 +1,17 @@
+.chart {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* Repères 0 / 50 / 100 % : 1 px, couleur `border`. */
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.axis {
+  font-size: 9px;
+  fill: var(--text-secondary);
+}

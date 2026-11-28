@@ -1,0 +1,10 @@
+/* Marges transparentes pour l'ombre du panneau : 24 sur les côtés et en haut, 32 en bas
+   (mêmes valeurs que SHADOW_SIDE et SHADOW_BOTTOM dans flyout.rs). */
+.window {
+  padding: 24px 24px 32px;
+}
+
+/* La souris n'est « sur le flyout » que sur le panneau, pas sur son ombre. */
+.hitArea {
+  width: fit-content;
+}

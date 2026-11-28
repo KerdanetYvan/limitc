@@ -52,6 +52,58 @@ pub enum PointerEvent {
     ContextMenu,
 }
 
+/// Rectangle à l'écran, en pixels physiques.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ScreenRect {
+    pub left: i32,
+    pub top: i32,
+    pub right: i32,
+    pub bottom: i32,
+}
+
+/// Rectangle du widget à l'écran, s'il est affiché (sert à ancrer le flyout).
+#[cfg(windows)]
+pub fn widget_rect() -> Option<ScreenRect> {
+    input::widget_rect().map(|r| ScreenRect {
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+    })
+}
+
+#[cfg(not(windows))]
+pub fn widget_rect() -> Option<ScreenRect> {
+    None
+}
+
+/// Affiche une fenêtre au premier plan à `rect`, sans lui donner le focus.
+#[cfg(windows)]
+pub fn show_without_activation<R: Runtime>(
+    window: &WebviewWindow<R>,
+    rect: ScreenRect,
+) -> tauri::Result<()> {
+    let hwnd = windows::Win32::Foundation::HWND(window.hwnd()?.0);
+    input::show_without_activation(
+        hwnd,
+        windows::Win32::Foundation::RECT {
+            left: rect.left,
+            top: rect.top,
+            right: rect.right,
+            bottom: rect.bottom,
+        },
+    );
+    Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn show_without_activation<R: Runtime>(
+    window: &WebviewWindow<R>,
+    _rect: ScreenRect,
+) -> tauri::Result<()> {
+    window.show()
+}
+
 pub fn register_plugin<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     #[cfg(windows)]
     let builder = builder.plugin(tauri_plugin_deskband11lib::init());
@@ -125,7 +177,7 @@ fn create_widget_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Webview
 
 /// La barre suit le thème « système » de Windows, qui peut différer du thème « applications »
 /// que la page verrait avec `prefers-color-scheme`. On lit donc directement le registre.
-fn apply_taskbar_theme<R: Runtime>(window: &WebviewWindow<R>) {
+pub fn apply_taskbar_theme<R: Runtime>(window: &WebviewWindow<R>) {
     let theme = if is_system_light_theme() {
         "light"
     } else {

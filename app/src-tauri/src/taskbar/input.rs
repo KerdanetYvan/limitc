@@ -94,6 +94,35 @@ pub fn install(handler: impl Fn(PointerEvent) + 'static) -> windows::core::Resul
     Ok(())
 }
 
+/// Rectangle du widget à l'écran, en pixels physiques, s'il est affiché.
+pub fn widget_rect() -> Option<RECT> {
+    let widget = STATE.with_borrow(|state| state.as_ref().and_then(|s| s.widget))?;
+    unsafe {
+        if !IsWindow(Some(widget)).as_bool() || !IsWindowVisible(widget).as_bool() {
+            return None;
+        }
+        let mut rect = RECT::default();
+        GetWindowRect(widget, &mut rect).ok()?;
+        Some(rect)
+    }
+}
+
+/// Affiche une fenêtre au premier plan, à cette position et cette taille (pixels physiques),
+/// **sans l'activer** : l'application en cours garde le focus.
+pub fn show_without_activation(window: HWND, rect: RECT) {
+    unsafe {
+        let _ = SetWindowPos(
+            window,
+            Some(HWND_TOPMOST),
+            rect.left,
+            rect.top,
+            rect.right - rect.left,
+            rect.bottom - rect.top,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+        );
+    }
+}
+
 /// Indique la fenêtre du widget actuellement accrochée à la barre (elle change à chaque recréation).
 pub fn set_widget(widget: HWND) {
     STATE.with_borrow_mut(|state| {

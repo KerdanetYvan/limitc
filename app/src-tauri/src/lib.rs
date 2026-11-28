@@ -1,3 +1,4 @@
+mod flyout;
 mod taskbar;
 mod usage;
 
@@ -32,6 +33,7 @@ fn on_pointer<R: Runtime>(app: &AppHandle<R>, event: PointerEvent) {
             return;
         }
     };
+    flyout::on_widget_pointer(app, event);
     if let Some(window) = taskbar::widget_window(app) {
         let _ = window.emit_to(window.label(), POINTER_EVENT, name);
     }
@@ -52,7 +54,12 @@ pub fn run() {
     let builder = taskbar::register_plugin(builder);
 
     builder
-        .invoke_handler(tauri::generate_handler![usage::get_usage])
+        .invoke_handler(tauri::generate_handler![
+            usage::get_usage,
+            flyout::flyout_pointer,
+            flyout::flyout_close,
+            flyout::flyout_resize,
+        ])
         .on_menu_event(|app, event| {
             if event.id() == QUIT_MENU_ID {
                 app.exit(0);
@@ -61,6 +68,7 @@ pub fn run() {
         .setup(|app| {
             // Avant le widget : sa page demande l'état dès son chargement.
             usage::start(app.handle());
+            flyout::setup(app.handle())?;
             let handle = app.handle().clone();
             taskbar::start(app.handle(), move |event| on_pointer(&handle, event))?;
             Ok(())

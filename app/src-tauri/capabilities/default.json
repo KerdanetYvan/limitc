@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions du widget de la barre des tâches",
-  "windows": ["widget-*"],
+  "description": "Permissions du widget de la barre des tâches et du flyout",
+  "windows": ["widget-*", "flyout"],
   "permissions": ["core:default"]
 }

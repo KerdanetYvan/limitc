@@ -46,7 +46,13 @@ export function demoUsage(state: DemoState, now: number): UsageState {
 
   switch (state) {
     case "gauges":
-      return { ...base, session: session(42), weekly: weekly(68) };
+      return {
+        ...base,
+        session: session(42),
+        weekly: weekly(68),
+        weeklyFable: weekly(23),
+        current: { model: "claude-sonnet-5-5", contextPercent: 62 },
+      };
     case "sessionOnly":
       return { ...base, session: session(42) };
     case "sessionExhausted":
