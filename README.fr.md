@@ -17,8 +17,8 @@ Un petit widget à côté de la zone de notification, comme le module météo, a
 ## Prérequis
 
 - Windows 11, barre des tâches horizontale (écran principal uniquement en v1)
-- Claude Code avec un abonnement, utilisé depuis le terminal, l'extension VS Code ou l'application desktop
-- Testé avec Claude Code 2.1.332
+- Claude Code avec un abonnement, utilisé depuis le terminal, l'extension VS Code ou l'onglet Code de l'application desktop
+- Testé avec Claude Code 2.1.332 (terminal, VS Code) et 2.1.330 (embarqué dans l’app desktop)
 
 ## Installation
 
@@ -50,7 +50,7 @@ L'installeur n'est pas encore signé : Microsoft Defender SmartScreen affiche un
 
 ## Limites connues
 
-- L'usage fait sur le web ou le chat n'apparaît qu'à la prochaine activité dans Claude Code.
+- L'usage fait dans l'onglet Chat, dans Cowork ou sur claude.ai compte bien dans tes limites, mais n'apparaît qu'à la prochaine réponse de Claude Code sur ton PC (terminal, VS Code ou onglet Code de l'app desktop). Ces conversations tournent sur les serveurs d'Anthropic : le plugin ne peut pas les voir.
 - Un utilisateur par clé API n'a pas de limites 5 h / hebdo : il n'y a rien à afficher.
 - Un utilisateur sans Claude Code reste sur l'écran d'attente.
 - Non pris en charge en v1 : macOS, Linux, Windows 10, Claude Code lancé dans WSL, barre des tâches verticale.

@@ -17,13 +17,23 @@ const RATE_LIMITS = [
 const CONTEXT = { percent: 62, tokens: 124000, window: 200000 };
 
 type Write = { path: string; text: string };
-type Hooks = { localAppData?: string; failWrites?: boolean };
+type Hooks = {
+  localAppData?: string;
+  failWrites?: boolean;
+  /** Identifiants renvoyés successivement par `$.session.id()` (le dernier est gardé). */
+  sessionIds?: string[];
+};
 
 /** Ce que le moteur répondrait : chaque hook du test tient la place du moteur. */
 function engine(
   on: any,
-  { localAppData = LOCALAPPDATA, failWrites = false }: Hooks = {},
+  {
+    localAppData = LOCALAPPDATA,
+    failWrites = false,
+    sessionIds = [SESSION],
+  }: Hooks = {},
 ) {
+  const ids = [...sessionIds];
   const writes: Write[] = [];
   on("env.get", (_: unknown, e: { name: string }) => ({
     value: e.name === "LOCALAPPDATA" ? localAppData : undefined,
@@ -33,14 +43,11 @@ function engine(
     writes.push({ path: e.path, text: e.text });
     return { value: undefined };
   });
-  on("session.id", () => ({ value: SESSION }));
-  on("session.model", () => ({ value: "Opus 5.5" }));
-  on("clock.now", () => ({ value: 1_796_000_000_000 }));
-  on("session.surfaces", () => ({ value: ["terminal"] }));
-  on("session.version", () => ({ value: { version: "2.1.332" } }));
-  on("session.info", () => ({
-    value: { transcriptPath: "", platform: "windows" },
+  on("session.id", () => ({
+    value: ids.length > 1 ? ids.shift() : ids[0],
   }));
+  on("session.model", () => ({ value: "claude-opus-5-5" }));
+  on("clock.now", () => ({ value: 1_796_000_000_000 }));
   on("session.usage", () => ({
     value: { startedAt: 0, context: CONTEXT, rateLimits: RATE_LIMITS },
   }));
@@ -75,7 +82,7 @@ test("une mesure écrit le relevé de la session au format du contrat", async ($
     sessionId: SESSION,
     status: "active",
     measuredAt: 1_796_000_000_000,
-    model: "Opus 5.5",
+    model: "claude-opus-5-5",
     context: CONTEXT,
     rateLimits: RATE_LIMITS,
   });
@@ -121,23 +128,31 @@ test("une écriture qui échoue ne gêne pas la session", async ($, on) => {
   expect(result).toEqual({ changed: ["context", "rateLimits"] });
 });
 
-test("la sonde garde chaque mesure brute, sans contenu de conversation", async ($, on) => {
+test("le mod n'écrit que le relevé de la session, rien d'autre", async ($, on) => {
   const writes = engine(on);
+  await $.session.start({
+    cwd: "C:\\projet",
+    surface: "terminal",
+    isInteractive: true,
+  });
+  await measure($);
+  await $.session.end({
+    reason: "prompt_input_exit",
+    sessionId: SESSION,
+    resume: { id: SESSION },
+  });
+
+  expect([...new Set(writes.map((w) => w.path))]).toEqual([READING_PATH]);
+});
+
+test("après /clear, les mesures vont dans le fichier de la nouvelle session", async ($, on) => {
+  const writes = engine(on, { sessionIds: [SESSION, "nouvelle-session"] });
   await measure($);
   await measure($);
 
-  const probe = writes
-    .filter((w) => w.path.includes("\\LimitC\\probe\\"))
-    .at(-1);
-  const journal = JSON.parse(probe!.text);
-  expect(journal.claudeCode).toBe("2.1.332");
-  expect(journal.entries).toHaveLength(2);
-  expect(Object.keys(journal.entries[0]).sort()).toEqual([
-    "at",
-    "event",
-    "model",
-    "surfaces",
-    "usage",
+  expect(writes.map((w) => w.path)).toEqual([
+    READING_PATH,
+    `${LOCALAPPDATA}\\LimitC\\sessions\\nouvelle-session.json`,
   ]);
 });
 

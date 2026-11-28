@@ -21,7 +21,7 @@ Module pour la barre des tâches Windows 11, comme le module météo, qui affich
 **Hors périmètre v1** : macOS, Linux, Windows 10, Claude Code lancé dans WSL, barre des tâches verticale, écran de réglages, installation silencieuse des mises à jour, canal bêta, winget. La signature de code arrive après les premières releases (§13).
 
 **Limites connues, à écrire dans le README**
-- L'usage fait sur le web ou le chat n'apparaît qu'à la prochaine activité dans Claude Code.
+- L'usage fait dans Chat, Cowork ou sur claude.ai compte bien dans les limites, mais n'apparaît qu'à la prochaine réponse de Claude Code sur le PC (terminal, VS Code ou onglet Code de l'app desktop).
 - Un utilisateur par clé API n'a pas de limites 5 h / hebdo.
 - Un utilisateur sans Claude Code reste sur l'écran d'attente.
 
@@ -61,7 +61,8 @@ Références : <https://code.claude.com/docs/en/plugins/mods/create> et `/refere
 - Toujours terminer par `return next(e)`. Une erreur du mod ne doit jamais gêner la session : `try/catch` autour de la collecte et de l'écriture.
 - Aucune interface dans Claude Code, aucun contenu de conversation écrit.
 - Respecter l'analyse statique : appels `$.namespace.methode` écrits en entier, noms d'événements en littéraux.
-- **[À VÉRIFIER]** `$.fs.write` crée-t-il les dossiers parents ?
+- `$.fs.write` crée les dossiers parents (documenté dans les types et constaté en phase 1).
+- Relire `$.session.id()` à chaque mesure : après `/clear`, la session change d'identifiant sans nouveau `session.start`.
 
 ### Contrat de données
 
@@ -80,20 +81,24 @@ Références : <https://code.claude.com/docs/en/plugins/mods/create> et `/refere
 
 `pluginVersion` est une constante du mod, égale à la version de `plugin.json` (contrôlé en CI). `measuredAt` est en millisecondes. `model`, `context` et `rateLimits` sont recopiés tels que reçus ; la normalisation se fait côté Rust.
 
-**[À VÉRIFIER en phase 1]**, dans les trois interfaces :
-- valeurs exactes de `kind` (session, hebdo, hebdo Fable) ;
-- présence de la limite Fable ;
-- format de `resetsAt` ;
-- forme de `$.session.model()` ;
-- fréquence réelle des mises à jour.
+**Constats de la phase 1** (28/11/2026, relevés bruts du terminal et de l'extension VS Code en Claude Code 2.1.332, et de l'onglet Code de l'app desktop, qui embarque la 2.1.330) :
+- **`kind`** : `five_hour` (session) et `seven_day` (hebdo). Les types citent aussi `spend_limit` (passerelle Claude), hors périmètre.
+- **Limite Fable** : jamais observée (compte testé sans elle). Le centre d'aide la décrit comme une limite hebdo séparée du forfait Max ; son `kind` reste inconnu. Côté Rust : un `kind` contenant `fable` alimente `weeklyFable`, tout autre `kind` inconnu est journalisé et ignoré (§4).
+- **`resetsAt`** : ISO 8601 en UTC avec millisecondes, par ex. `2026-11-28T12:50:00.000Z`. Facultatif selon les types.
+- **`$.session.model()`** : l'identifiant du modèle (`claude-opus-5-5`), pas son nom affiché. L'UI le convertit (« Opus 5.5 »).
+- **Fréquence** : une mesure 0,5 à 5 s après le démarrage, puis une après chaque réponse ; un pourcentage qui bouge d'un point est capté.
+- **Démarrage** : `usage()` renvoie souvent `rateLimits: []` et un `context` sans `tokens` ni `percent`. Un relevé sans limite ne doit donc jamais effacer une limite connue (l'agrégation du §4 le garantit).
+- **Sessions éclair** : l'extension VS Code et l'app desktop ouvrent des sessions fermées aussitôt, sans mesure ni limite, parfois sans `session.end` (le relevé reste `active`). Elles ne doivent pas apparaître comme « session en cours » (§4.3 : ignorer un relevé actif sans aucune limite).
+- **`surfaces`** (non écrit dans le relevé) : vide au démarrage, rempli à la première mesure (`terminal`, `vscode`, `desktop`).
+- **Chat, Cowork et claude.ai** : ces conversations s'exécutent sur les serveurs d'Anthropic, pas dans Claude Code sur le PC. Un mod chargé là ne peut pas écrire dans `LOCALAPPDATA` ; leur usage n'est visible qu'à la mesure suivante d'une session Claude Code locale.
 
 ## 4. Backend Rust
 
 1. **Lecture** : surveiller le dossier `sessions` (crate `notify`) avec une relecture de secours toutes les 30 s. `$.fs.write` n'est pas atomique : si le JSON est invalide, réessayer après 200 ms et garder la dernière valeur valide.
 2. **Agrégation des limites** (communes au compte) : pour chaque `kind`, retenir le `resetsAt` le plus lointain, puis à égalité le `percentUsed` le plus élevé. Une session inactive ne doit pas faire reculer une jauge.
-3. **Session en cours** (modèle, contexte) : le fichier `active` au `measuredAt` le plus récent. S'il n'y en a aucun, masquer la section.
+3. **Session en cours** (modèle, contexte) : le fichier `active` au `measuredAt` le plus récent, parmi ceux qui ont au moins une limite (pour écarter les sessions éclair, §3). S'il n'y en a aucun, masquer la section.
 4. **Fenêtre expirée** (`resetsAt` passé, rien de plus récent) : afficher 0 % et conserver l'âge réel de la dernière mise à jour.
-5. **`kind` inconnu** : l'ignorer et le journaliser.
+5. **`kind`** : `five_hour` → `session`, `seven_day` → `weekly`, un `kind` contenant `fable` → `weeklyFable`. Tout autre `kind` : l'ignorer et le journaliser.
 6. **Historique** : `<LOCALAPPDATA>\LimitC\history.json`, échantillons `{ t, weeklyPercent, resetsAt }`, un à chaque changement. Écriture atomique (fichier temporaire puis renommage). Conserver 14 jours.
 7. **Nettoyage** : supprimer les fichiers de session de plus de 8 jours.
 8. **Vers l'UI** : un seul événement `usage://update` avec l'état normalisé, plus une commande `get_usage` au montage. La webview n'a aucun accès direct au système de fichiers.
