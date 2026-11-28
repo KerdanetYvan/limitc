@@ -123,6 +123,14 @@ pub fn show_without_activation(window: HWND, rect: RECT) {
     }
 }
 
+/// Cache une fenêtre affichée par `show_without_activation`. Tauri ne la sait pas visible (elle
+/// n'est pas passée par lui) : son propre `hide()` ne ferait rien.
+pub fn hide_window(window: HWND) {
+    unsafe {
+        let _ = ShowWindow(window, SW_HIDE);
+    }
+}
+
 /// Indique la fenêtre du widget actuellement accrochée à la barre (elle change à chaque recréation).
 pub fn set_widget(widget: HWND) {
     STATE.with_borrow_mut(|state| {

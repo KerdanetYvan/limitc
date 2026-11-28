@@ -96,6 +96,18 @@ pub fn show_without_activation<R: Runtime>(
     Ok(())
 }
 
+/// Cache une fenêtre affichée par `show_without_activation`.
+#[cfg(windows)]
+pub fn hide<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
+    input::hide_window(windows::Win32::Foundation::HWND(window.hwnd()?.0));
+    Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn hide<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
+    window.hide()
+}
+
 #[cfg(not(windows))]
 pub fn show_without_activation<R: Runtime>(
     window: &WebviewWindow<R>,

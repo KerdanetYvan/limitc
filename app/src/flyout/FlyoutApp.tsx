@@ -33,8 +33,23 @@ export function FlyoutApp() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") send("flyout_close");
     };
+    // Le focus quitte vraiment le flyout (clic ailleurs) : ferme un flyout épinglé. À
+    // l'épinglage, le focus fait un aller-retour entre la fenêtre et la page : on vérifie
+    // après un court délai qu'il est bien parti.
+    let blurTimer: ReturnType<typeof setTimeout> | undefined;
+    const onBlur = () => {
+      clearTimeout(blurTimer);
+      blurTimer = setTimeout(() => {
+        if (!document.hasFocus()) send("flyout_blur");
+      }, 150);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      clearTimeout(blurTimer);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("blur", onBlur);
+    };
   }, []);
 
   return (

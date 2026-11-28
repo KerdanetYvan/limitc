@@ -190,14 +190,21 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
             .on_page_load(|window, _| taskbar::apply_taskbar_theme(&window))
             .build()?;
 
-    let app_handle = app.clone();
+    // La perte de focus n'est pas lue ici : `Focused(false)` arrive aussi quand le focus passe de
+    // la fenêtre à sa page. La page signale elle-même un vrai départ (`flyout_blur`).
     let theme_window = window.clone();
-    window.on_window_event(move |event| match event {
-        WindowEvent::Focused(false) => dispatch(&app_handle, |f| f.blurred()),
-        WindowEvent::ThemeChanged(_) => taskbar::apply_taskbar_theme(&theme_window),
-        _ => {}
+    window.on_window_event(move |event| {
+        if let WindowEvent::ThemeChanged(_) = event {
+            taskbar::apply_taskbar_theme(&theme_window);
+        }
     });
     Ok(())
+}
+
+/// La page du flyout a perdu le focus : un clic ailleurs ferme un flyout épinglé.
+#[tauri::command]
+pub fn flyout_blur<R: Runtime>(app: AppHandle<R>) {
+    dispatch(&app, |flyout| flyout.blurred());
 }
 
 /// Le widget signale une action de la souris.
@@ -239,6 +246,7 @@ fn dispatch<R: Runtime>(app: &AppHandle<R>, event: impl FnOnce(&mut Flyout) -> V
     let (actions, height) = match store.0.lock() {
         Ok(mut guard) => {
             let actions = event(&mut guard.0);
+            log::debug!("flyout : {:?} -> {actions:?}", guard.0);
             (actions, guard.1)
         }
         Err(_) => return,
@@ -255,10 +263,16 @@ fn apply<R: Runtime>(app: &AppHandle<R>, action: Action, height: f64) {
     match action {
         Action::Show => reposition(app, height),
         Action::Hide => {
-            let _ = window.hide();
+            if let Err(error) = taskbar::hide(&window) {
+                log::warn!("flyout non caché : {error}");
+            }
         }
         Action::Focus => {
+            // La fenêtre au premier plan ne suffit pas : la page doit aussi avoir le focus
+            // clavier pour recevoir Échap.
             let _ = window.set_focus();
+            let webview: &tauri::Webview<R> = window.as_ref();
+            let _ = webview.set_focus();
         }
         Action::ScheduleClose(generation) => {
             let app = app.clone();

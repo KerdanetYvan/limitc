@@ -58,6 +58,7 @@ pub fn run() {
             usage::get_usage,
             flyout::flyout_pointer,
             flyout::flyout_close,
+            flyout::flyout_blur,
             flyout::flyout_resize,
         ])
         .on_menu_event(|app, event| {
