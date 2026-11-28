@@ -268,11 +268,9 @@ fn apply<R: Runtime>(app: &AppHandle<R>, action: Action, height: f64) {
             }
         }
         Action::Focus => {
-            // La fenêtre au premier plan ne suffit pas : la page doit aussi avoir le focus
-            // clavier pour recevoir Échap.
-            let _ = window.set_focus();
-            let webview: &tauri::Webview<R> = window.as_ref();
-            let _ = webview.set_focus();
+            if let Err(error) = taskbar::activate(&window) {
+                log::warn!("flyout sans focus : {error}");
+            }
         }
         Action::ScheduleClose(generation) => {
             let app = app.clone();

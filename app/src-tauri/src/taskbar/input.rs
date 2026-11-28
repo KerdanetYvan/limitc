@@ -123,6 +123,30 @@ pub fn show_without_activation(window: HWND, rect: RECT) {
     }
 }
 
+/// Fait passer une fenêtre au premier plan, même si une autre application l'a.
+///
+/// Windows refuse qu'une application en arrière-plan prenne le premier plan. Le contournement
+/// classique : rattacher un instant notre file d'entrée à celle de la fenêtre au premier plan.
+pub fn activate(window: HWND) {
+    use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        BringWindowToTop, GetForegroundWindow, GetWindowThreadProcessId, SetForegroundWindow,
+    };
+
+    unsafe {
+        let foreground = GetForegroundWindow();
+        let current = GetCurrentThreadId();
+        let other = GetWindowThreadProcessId(foreground, None);
+        let attached =
+            other != 0 && other != current && AttachThreadInput(current, other, true).as_bool();
+        let _ = BringWindowToTop(window);
+        let _ = SetForegroundWindow(window);
+        if attached {
+            let _ = AttachThreadInput(current, other, false);
+        }
+    }
+}
+
 /// Cache une fenêtre affichée par `show_without_activation`. Tauri ne la sait pas visible (elle
 /// n'est pas passée par lui) : son propre `hide()` ne ferait rien.
 pub fn hide_window(window: HWND) {

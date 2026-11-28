@@ -96,6 +96,20 @@ pub fn show_without_activation<R: Runtime>(
     Ok(())
 }
 
+/// Donne le focus à une fenêtre et à sa page, même si une autre application est au premier plan.
+#[cfg(windows)]
+pub fn activate<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
+    input::activate(windows::Win32::Foundation::HWND(window.hwnd()?.0));
+    // La page doit aussi avoir le focus clavier pour recevoir Échap.
+    let webview: &tauri::Webview<R> = window.as_ref();
+    webview.set_focus()
+}
+
+#[cfg(not(windows))]
+pub fn activate<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
+    window.set_focus()
+}
+
 /// Cache une fenêtre affichée par `show_without_activation`.
 #[cfg(windows)]
 pub fn hide<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
