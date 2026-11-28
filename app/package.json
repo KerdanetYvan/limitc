@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "bundle": "tauri build --config src-tauri/tauri.release.conf.json",
+    "bundle": "node ../scripts/prepare-deskband-dll.mjs && tauri build --config src-tauri/tauri.release.conf.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
