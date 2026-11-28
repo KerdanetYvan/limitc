@@ -1,81 +1,51 @@
-//! Fenêtre de premier lancement (SPEC §9, Figma 15:770).
+//! Premier lancement (SPEC §9, Figma 15:770).
 //!
-//! Affichée au démarrage tant qu'aucune limite n'est connue. Elle suit les trois étapes
-//! (widget installé, plugin installé, premier message) et se ferme d'elle-même quand le premier
-//! relevé avec des limites arrive. Échap la ferme aussi, jusqu'au prochain démarrage.
+//! Le contenu est affiché par le flyout lui-même tant qu'aucune limite n'est connue (voir
+//! `flyout/FlyoutApp.tsx`). Au premier démarrage, le flyout s'ouvre seul, épinglé, dès que le
+//! widget est dans la barre, pour que l'accueil se voie sans chercher.
 
-use tauri::{
-    AppHandle, LogicalSize, Manager, Runtime, WebviewUrl, WebviewWindowBuilder, WindowEvent,
-};
+use std::thread;
+use std::time::Duration;
+
+use tauri::{AppHandle, Runtime};
 use tauri_plugin_opener::OpenerExt;
 
+use crate::flyout;
 use crate::taskbar;
 use crate::usage::UsageState;
-
-pub const ONBOARDING_LABEL: &str = "onboarding";
 
 /// Page d'aide ouverte par « Aide » : le README en français (l'interface est en français).
 const HELP_URL: &str = "https://github.com/KerdanetYvan/limitc/blob/main/README.fr.md";
 
-/// Panneau de 320 de large, avec des marges transparentes pour son ombre (comme le flyout).
-const PANEL_WIDTH: f64 = 320.0;
-const SHADOW_SIDE: f64 = 24.0;
-const SHADOW_BOTTOM: f64 = 32.0;
-const INITIAL_PANEL_HEIGHT: f64 = 420.0;
+/// Le widget met une à deux secondes à s'accrocher à la barre : on l'attend au plus 15 s.
+const WAIT_STEP: Duration = Duration::from_millis(250);
+const WAIT_ATTEMPTS: u32 = 60;
 
-/// Ouvre la fenêtre si aucune limite n'est encore connue.
-pub fn show_if_needed<R: Runtime>(app: &AppHandle<R>, state: &UsageState) -> tauri::Result<()> {
+/// Sans limite connue au démarrage, ouvre le flyout (qui montre l'accueil) dès que possible.
+pub fn open_at_startup<R: Runtime>(app: &AppHandle<R>, state: &UsageState) {
     if state.updated_at.is_some() {
-        return Ok(());
+        return;
     }
-    let window = WebviewWindowBuilder::new(
-        app,
-        ONBOARDING_LABEL,
-        WebviewUrl::App("onboarding.html".into()),
-    )
-    .title("LimitC")
-    .inner_size(
-        PANEL_WIDTH + 2.0 * SHADOW_SIDE,
-        INITIAL_PANEL_HEIGHT + SHADOW_SIDE + SHADOW_BOTTOM,
-    )
-    .center()
-    .decorations(false)
-    .transparent(true)
-    .shadow(false)
-    .always_on_top(true)
-    .skip_taskbar(true)
-    .resizable(false)
-    .on_page_load(|window, _| taskbar::apply_taskbar_theme(&window))
-    .build()?;
-
-    let theme_window = window.clone();
-    window.on_window_event(move |event| {
-        if let WindowEvent::ThemeChanged(_) = event {
-            taskbar::apply_taskbar_theme(&theme_window);
+    let app = app.clone();
+    thread::spawn(move || {
+        for _ in 0..WAIT_ATTEMPTS {
+            thread::sleep(WAIT_STEP);
+            let (sender, receiver) = std::sync::mpsc::channel();
+            let handle = app.clone();
+            // Le widget n'est lisible que depuis le fil principal.
+            let _ = app.run_on_main_thread(move || {
+                let ready = taskbar::widget_rect().is_some();
+                if ready {
+                    flyout::open_pinned(&handle);
+                }
+                let _ = sender.send(ready);
+            });
+            if receiver.recv().unwrap_or(false) {
+                return;
+            }
         }
+        log::warn!("widget introuvable : accueil non ouvert");
     });
-    Ok(())
-}
-
-/// La page donne la hauteur de son panneau (pixels effectifs) : la fenêtre s'y ajuste.
-#[tauri::command]
-pub fn onboarding_resize<R: Runtime>(app: AppHandle<R>, height: f64) {
-    if let Some(window) = app.get_webview_window(ONBOARDING_LABEL) {
-        let size = LogicalSize::new(
-            PANEL_WIDTH + 2.0 * SHADOW_SIDE,
-            height + SHADOW_SIDE + SHADOW_BOTTOM,
-        );
-        let _ = window.set_size(size);
-        let _ = window.center();
-    }
-}
-
-/// Toutes les étapes sont faites, ou Échap.
-#[tauri::command]
-pub fn onboarding_close<R: Runtime>(app: AppHandle<R>) {
-    if let Some(window) = app.get_webview_window(ONBOARDING_LABEL) {
-        let _ = window.close();
-    }
 }
 
 /// « Aide » : ouvre le README dans le navigateur.

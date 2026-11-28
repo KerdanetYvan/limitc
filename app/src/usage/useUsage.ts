@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { EMPTY_USAGE, type UsageState } from "./types";
+import type { UsageState } from "./types";
 
 /** Événement envoyé par Rust à chaque changement (SPEC §4.8). */
 export const USAGE_EVENT = "usage://update";
 
 /**
  * L'état d'usage : demandé à Rust au chargement (la fenêtre peut être recréée à tout moment),
- * puis tenu à jour par `usage://update`.
+ * puis tenu à jour par `usage://update`. `null` tant que Rust n'a pas répondu, pour ne pas
+ * confondre « pas encore reçu » avec « aucune limite connue ».
  */
-export function useUsage(): UsageState {
-  const [usage, setUsage] = useState<UsageState>(EMPTY_USAGE);
+export function useUsage(): UsageState | null {
+  const [usage, setUsage] = useState<UsageState | null>(null);
 
   useEffect(() => {
     let active = true;

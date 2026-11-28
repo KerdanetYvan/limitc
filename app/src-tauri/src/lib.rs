@@ -61,8 +61,6 @@ pub fn run() {
             flyout::flyout_close,
             flyout::flyout_blur,
             flyout::flyout_resize,
-            onboarding::onboarding_resize,
-            onboarding::onboarding_close,
             onboarding::open_help,
         ])
         .on_menu_event(|app, event| {
@@ -74,7 +72,7 @@ pub fn run() {
             // Avant le widget : sa page demande l'état dès son chargement.
             let initial = usage::start(app.handle());
             flyout::setup(app.handle())?;
-            onboarding::show_if_needed(app.handle(), &initial)?;
+            onboarding::open_at_startup(app.handle(), &initial);
             let handle = app.handle().clone();
             taskbar::start(app.handle(), move |event| on_pointer(&handle, event))?;
             Ok(())

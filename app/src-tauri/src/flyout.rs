@@ -22,8 +22,9 @@ const CLOSE_DELAY: Duration = Duration::from_millis(300);
 
 /// Largeur du panneau (SPEC §8), en pixels effectifs.
 const PANEL_WIDTH: f64 = 320.0;
-/// Hauteur minimale du panneau ; il grandit avec un bandeau (SPEC §14).
-const PANEL_MIN_HEIGHT: f64 = 465.0;
+/// Hauteur du panneau avant sa première mesure par la page. Le flyout fait au moins 465 (CSS) et
+/// grandit avec un bandeau (SPEC §14) ; le premier lancement est plus court.
+const PANEL_INITIAL_HEIGHT: f64 = 465.0;
 /// Marge transparente autour du panneau pour son ombre `0 8 24` : 24 sur les côtés et en haut,
 /// 24 + 8 en bas.
 const SHADOW_SIDE: f64 = 24.0;
@@ -144,7 +145,7 @@ impl Flyout {
 pub fn place(widget: ScreenRect, work: ScreenRect, scale: f64, panel_height: f64) -> ScreenRect {
     let px = |v: f64| (v * scale).round() as i32;
     let panel_width = px(PANEL_WIDTH);
-    let panel_height = px(panel_height.max(PANEL_MIN_HEIGHT));
+    let panel_height = px(panel_height);
     let gap = px(GAP);
 
     let widget_center = (widget.left + widget.right) / 2;
@@ -169,7 +170,7 @@ pub struct FlyoutStore(Mutex<(Flyout, f64)>);
 pub fn setup<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     app.manage(FlyoutStore(Mutex::new((
         Flyout::default(),
-        PANEL_MIN_HEIGHT,
+        PANEL_INITIAL_HEIGHT,
     ))));
 
     let window =
@@ -177,7 +178,7 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
             .title("LimitC")
             .inner_size(
                 PANEL_WIDTH + 2.0 * SHADOW_SIDE,
-                PANEL_MIN_HEIGHT + SHADOW_SIDE + SHADOW_BOTTOM,
+                PANEL_INITIAL_HEIGHT + SHADOW_SIDE + SHADOW_BOTTOM,
             )
             .decorations(false)
             .transparent(true)
@@ -205,6 +206,11 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 #[tauri::command]
 pub fn flyout_blur<R: Runtime>(app: AppHandle<R>) {
     dispatch(&app, |flyout| flyout.blurred());
+}
+
+/// Ouvre le flyout épinglé, comme un clic sur le widget (premier lancement).
+pub fn open_pinned<R: Runtime>(app: &AppHandle<R>) {
+    dispatch(app, |flyout| flyout.widget_pointer(PointerEvent::Click));
 }
 
 /// Le widget signale une action de la souris.

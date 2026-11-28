@@ -224,15 +224,17 @@ Tests : 68 % hebdo à 3 j du reset → en avance de 11 % ; 42 % de session à 2 
 - Aire sous chaque courbe à 15 % d'opacité.
 - Jour sans donnée : pas de point inventé. L'historique commence à l'installation.
 
-## 9. Premier lancement (fenêtre 320, nœud `15:770`)
+## 9. Premier lancement (panneau 320, nœud `15:770`)
+
+Pas de fenêtre séparée : tant qu'aucune limite n'est connue, **le flyout affiche ce panneau à la place de ses onglets**, au même endroit et avec le même comportement (§8). Au premier démarrage, le flyout s'ouvre seul, épinglé, dès que le widget est dans la barre (décision du 28/11/2026).
 
 | Étape | « Fait » quand |
 |---|---|
 | 1. Widget installé | Toujours |
-| 2. Installer le plugin | Un fichier de session existe |
-| 3. Envoyer un message | Un relevé contient des limites → fermer la fenêtre |
+| 2. Installer le plugin | Un fichier de session existe (`hasSessions`) |
+| 3. Envoyer un message | Un relevé contient des limites → le flyout bascule sur les limites |
 
-- « Copier la commande » copie : `claude plugin install limitc --marketplace KerdanetYvan/limitc` (à garder dans une constante).
+- « Copier la commande » copie : `claude plugin install limitc --marketplace KerdanetYvan/limitc` (à garder dans une constante), puis affiche « Commande copiée ».
 - « Aide » ouvre le README.
 
 ## 10. Phases
