@@ -33,7 +33,7 @@ export function Widget({ view, hovered, updateAvailable }: WidgetProps) {
       {view.kind === "exhausted" && (
         <>
           <span className={styles.exhaustedIcon} aria-hidden="true">
-            <img src={rotationComete} alt="" width={32} height={32.56} />
+            <ThemedIcon src={rotationComete} />
           </span>
           <span className={styles.text}>
             <span className={styles.caption}>Réinitialisation</span>
@@ -45,7 +45,7 @@ export function Widget({ view, hovered, updateAvailable }: WidgetProps) {
       {view.kind === "waiting" && (
         <>
           <span className={styles.waitingIcon} aria-hidden="true">
-            <img src={attentePrise} alt="" width={14} height={38} />
+            <ThemedIcon src={attentePrise} />
           </span>
           <span className={styles.text}>
             <span className={styles.caption}>En attente de</span>
@@ -55,15 +55,28 @@ export function Widget({ view, hovered, updateAvailable }: WidgetProps) {
       )}
 
       {updateAvailable && (
-        <img
+        <span
           className={styles.updateDot}
-          src={pastilleMiseAJour}
-          alt="Mise à jour disponible"
-          width={6}
-          height={6}
-        />
+          role="img"
+          aria-label="Mise à jour disponible"
+        >
+          <ThemedIcon src={pastilleMiseAJour} />
+        </span>
       )}
     </div>
+  );
+}
+
+/**
+ * Icône Figma colorée par le thème : le SVG, inchangé, sert de masque (sa silhouette) et la
+ * couleur vient de `--usage-session`, qui diffère entre les thèmes sombre et clair.
+ */
+function ThemedIcon({ src }: { src: string }) {
+  return (
+    <span
+      className={styles.themedIcon}
+      style={{ maskImage: `url("${src}")` }}
+    />
   );
 }
 

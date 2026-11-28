@@ -58,9 +58,9 @@ describe("Widget", () => {
 
   it("affiche la pastille de mise à jour seulement quand il y en a une", () => {
     draw({ kind: "waiting" });
-    expect(screen.queryByAltText("Mise à jour disponible")).toBeNull();
+    expect(screen.queryByLabelText("Mise à jour disponible")).toBeNull();
     cleanup();
     draw({ kind: "waiting" }, true);
-    expect(screen.getByAltText("Mise à jour disponible")).toBeTruthy();
+    expect(screen.getByLabelText("Mise à jour disponible")).toBeTruthy();
   });
 });

@@ -65,6 +65,14 @@
   color: var(--text);
 }
 
+/* Icône Figma utilisée comme masque, colorée par le thème (voir ThemedIcon). */
+.themedIcon {
+  display: block;
+  background: var(--usage-session);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
 /* Figma 9:618 dans un emplacement de 28 px (le SVG déborde de 1,75 % vers le haut). */
 .exhaustedIcon {
   position: relative;
@@ -73,15 +81,12 @@
   height: 28px;
 }
 
-.exhaustedIcon img {
+.exhaustedIcon .themedIcon {
   position: absolute;
   inset: -1.75% 0 0 0;
-  display: block;
-  width: 100%;
-  height: 101.75%;
 }
 
-/* Figma 16:858 dans un emplacement de 26 px : la prise est tournée de 45°. */
+/* Figma 16:858 dans un emplacement de 26 px : la prise (14 × 38) est tournée de 45°. */
 .waitingIcon {
   position: relative;
   flex-shrink: 0;
@@ -92,8 +97,8 @@
   height: 26px;
 }
 
-.waitingIcon img {
-  display: block;
+.waitingIcon .themedIcon {
+  flex-shrink: 0;
   width: 11.37px;
   height: 30.87px;
   transform: rotate(45deg);
@@ -106,4 +111,9 @@
   right: 1px;
   width: 6px;
   height: 6px;
+}
+
+.updateDot .themedIcon {
+  width: 100%;
+  height: 100%;
 }
