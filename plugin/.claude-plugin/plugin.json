@@ -1,0 +1,12 @@
+{
+  "name": "limitc",
+  "version": "0.0.0",
+  "description": "Writes your Claude Code usage limits to local files for the LimitC Windows taskbar widget.",
+  "author": {
+    "name": "Yvan Kerdanet",
+    "url": "https://github.com/KerdanetYvan"
+  },
+  "homepage": "https://github.com/KerdanetYvan/limitc",
+  "repository": "https://github.com/KerdanetYvan/limitc",
+  "license": "MIT"
+}

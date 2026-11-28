@@ -1,0 +1,15 @@
+{
+  "name": "limitc",
+  "description": "LimitC: Claude Code usage limits in the Windows 11 taskbar.",
+  "owner": {
+    "name": "Yvan Kerdanet",
+    "url": "https://github.com/KerdanetYvan"
+  },
+  "plugins": [
+    {
+      "name": "limitc",
+      "source": "./plugin",
+      "description": "Writes your Claude Code usage limits to local files for the LimitC Windows taskbar widget."
+    }
+  ]
+}

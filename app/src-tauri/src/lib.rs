@@ -1,0 +1,66 @@
+mod taskbar;
+
+use tauri::menu::{Menu, MenuItem};
+use tauri::{AppHandle, Emitter, Runtime};
+
+use taskbar::PointerEvent;
+
+const QUIT_MENU_ID: &str = "quit";
+
+/// Événement envoyé au widget pour chaque action de la souris : "enter", "leave" ou "click".
+const POINTER_EVENT: &str = "widget://pointer";
+
+fn show_context_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    let Some(window) = taskbar::widget_window(app) else {
+        return Ok(());
+    };
+    let quit = MenuItem::with_id(app, QUIT_MENU_ID, "Quitter", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&quit])?;
+    window.popup_menu(&menu)
+}
+
+fn on_pointer<R: Runtime>(app: &AppHandle<R>, event: PointerEvent) {
+    let name = match event {
+        PointerEvent::Enter => "enter",
+        PointerEvent::Leave => "leave",
+        PointerEvent::Click => "click",
+        PointerEvent::ContextMenu => {
+            if let Err(error) = show_context_menu(app) {
+                log::warn!("menu contextuel impossible : {error}");
+            }
+            return;
+        }
+    };
+    if let Some(window) = taskbar::widget_window(app) {
+        let _ = window.emit_to(window.label(), POINTER_EVENT, name);
+    }
+}
+
+pub fn run() {
+    let builder = tauri::Builder::default().plugin(
+        tauri_plugin_log::Builder::new()
+            .level(log::LevelFilter::Info)
+            .targets([
+                tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Stdout),
+                tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir {
+                    file_name: None,
+                }),
+            ])
+            .build(),
+    );
+    let builder = taskbar::register_plugin(builder);
+
+    builder
+        .on_menu_event(|app, event| {
+            if event.id() == QUIT_MENU_ID {
+                app.exit(0);
+            }
+        })
+        .setup(|app| {
+            let handle = app.handle().clone();
+            taskbar::start(app.handle(), move |event| on_pointer(&handle, event))?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("LimitC n'a pas pu démarrer");
+}

@@ -1,0 +1,15 @@
+# Chaîne de release : construite en phase 6 (SPEC §13).
+# En attendant, ce workflow ne se lance qu'à la main et ne publie rien.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "La chaîne de release arrive en phase 6."

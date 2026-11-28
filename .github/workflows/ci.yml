@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CLAUDE_CODE_VERSION: "2.1.332"
+
+jobs:
+  ci:
+    name: Lint, tests et build
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - name: Versions cohérentes
+        run: node scripts/check-versions.mjs
+
+      - name: Dépendances front
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+
+      - name: ESLint
+        working-directory: app
+        run: pnpm lint
+
+      - name: Prettier
+        working-directory: app
+        run: pnpm exec prettier --check . ../plugin ../scripts ../.claude-plugin
+
+      - name: TypeScript
+        working-directory: app
+        run: pnpm typecheck
+
+      - name: Vitest
+        working-directory: app
+        run: pnpm test
+
+      # rustup lit rust-toolchain.toml et installe la bonne version au premier appel de cargo.
+      - name: Toolchain Rust
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: app/src-tauri
+
+      - name: cargo fmt
+        working-directory: app/src-tauri
+        run: cargo fmt --check
+
+      - name: cargo clippy
+        working-directory: app/src-tauri
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: cargo test
+        working-directory: app/src-tauri
+        run: cargo test --locked
+
+      - name: CLI Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      - name: Validation du mod
+        run: |
+          claude plugin validate --strict ./plugin
+          claude plugin validate .
+          claude plugin test ./plugin
+
+      - name: Build Tauri (sans signature)
+        working-directory: app
+        run: pnpm bundle --ci

@@ -1,0 +1,42 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you saw instead. Screenshots welcome.
+    validations:
+      required: true
+  - type: input
+    id: limitc
+    attributes:
+      label: LimitC version
+      description: Right-click the widget; the version is shown in the menu.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build
+      description: Press Win+R, type `winver`, copy the "OS Build" number.
+    validations:
+      required: true
+  - type: input
+    id: claude
+    attributes:
+      label: Claude Code version
+      description: Output of `claude --version`.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where do you use Claude Code?
+      multiple: true
+      options: [Terminal, VS Code extension, Desktop app]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Anything relevant. Never paste tokens or credentials.
+      render: text

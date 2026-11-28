@@ -1,0 +1,24 @@
+# Node
+node_modules/
+dist/
+*.log
+
+# Rust / Tauri
+app/src-tauri/target/
+app/src-tauri/gen/schemas/
+
+# Mod Claude Code : types générés par le moteur
+plugin/.claude-plugin/types/
+
+# Clés de signature : ne jamais committer (SPEC §13)
+*.key
+*.key.pub
+
+# Divers
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.env
+.env.*
