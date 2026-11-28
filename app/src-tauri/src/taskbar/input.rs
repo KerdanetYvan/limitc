@@ -94,6 +94,67 @@ pub fn install(handler: impl Fn(PointerEvent) + 'static) -> windows::core::Resul
     Ok(())
 }
 
+/// Rectangle du widget à l'écran, en pixels physiques, s'il est affiché.
+pub fn widget_rect() -> Option<RECT> {
+    let widget = STATE.with_borrow(|state| state.as_ref().and_then(|s| s.widget))?;
+    unsafe {
+        if !IsWindow(Some(widget)).as_bool() || !IsWindowVisible(widget).as_bool() {
+            return None;
+        }
+        let mut rect = RECT::default();
+        GetWindowRect(widget, &mut rect).ok()?;
+        Some(rect)
+    }
+}
+
+/// Affiche une fenêtre au premier plan, à cette position et cette taille (pixels physiques),
+/// **sans l'activer** : l'application en cours garde le focus.
+pub fn show_without_activation(window: HWND, rect: RECT) {
+    unsafe {
+        let _ = SetWindowPos(
+            window,
+            Some(HWND_TOPMOST),
+            rect.left,
+            rect.top,
+            rect.right - rect.left,
+            rect.bottom - rect.top,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+        );
+    }
+}
+
+/// Fait passer une fenêtre au premier plan, même si une autre application l'a.
+///
+/// Windows refuse qu'une application en arrière-plan prenne le premier plan. Le contournement
+/// classique : rattacher un instant notre file d'entrée à celle de la fenêtre au premier plan.
+pub fn activate(window: HWND) {
+    use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        BringWindowToTop, GetForegroundWindow, GetWindowThreadProcessId, SetForegroundWindow,
+    };
+
+    unsafe {
+        let foreground = GetForegroundWindow();
+        let current = GetCurrentThreadId();
+        let other = GetWindowThreadProcessId(foreground, None);
+        let attached =
+            other != 0 && other != current && AttachThreadInput(current, other, true).as_bool();
+        let _ = BringWindowToTop(window);
+        let _ = SetForegroundWindow(window);
+        if attached {
+            let _ = AttachThreadInput(current, other, false);
+        }
+    }
+}
+
+/// Cache une fenêtre affichée par `show_without_activation`. Tauri ne la sait pas visible (elle
+/// n'est pas passée par lui) : son propre `hide()` ne ferait rien.
+pub fn hide_window(window: HWND) {
+    unsafe {
+        let _ = ShowWindow(window, SW_HIDE);
+    }
+}
+
 /// Indique la fenêtre du widget actuellement accrochée à la barre (elle change à chaque recréation).
 pub fn set_widget(widget: HWND) {
     STATE.with_borrow_mut(|state| {

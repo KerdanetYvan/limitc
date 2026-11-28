@@ -1,6 +1,10 @@
 /// <reference types="vitest/config" />
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+
+const page = (name: string) =>
+  fileURLToPath(new URL(`./${name}.html`, import.meta.url));
 
 // Tauri attend un port fixe en développement.
 export default defineConfig({
@@ -15,6 +19,10 @@ export default defineConfig({
     target: "es2022",
     // Pas d'images en data: URL : la CSP n'autorise que les fichiers servis par l'app.
     assetsInlineLimit: 0,
+    // Deux pages : le widget (index.html) et le flyout (flyout.html).
+    rollupOptions: {
+      input: { widget: page("index"), flyout: page("flyout") },
+    },
   },
   test: {
     environment: "jsdom",

@@ -5,6 +5,23 @@
   user-select: text;
 }
 
+.flyouts {
+  height: 100vh;
+  overflow: auto;
+}
+
+.flyoutRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 16px 24px 32px;
+  background: #1a1a1a;
+}
+
+.flyoutRow[data-theme="light"] {
+  background: #e5e5e5;
+}
+
 .column {
   flex: 1;
   padding: 16px;

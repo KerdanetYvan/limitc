@@ -1,0 +1,116 @@
+/* Figma 11:742 : 320 de large, au moins 465 de haut, rayon 8, marges 16, blocs espacés de 14.
+   Ombre SPEC §8 : 0 8 24 noir 35 % (la fenêtre laisse une marge transparente pour elle). */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 320px;
+  min-height: 465px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--flyout);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  color: var(--text);
+  line-height: normal;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Onglets (Figma 11:585 / 11:588) : soulignement de 2 px. */
+.tabs {
+  display: flex;
+}
+
+.tab {
+  flex: 1 0 0;
+  padding: 4px 0 6px;
+  border: 0;
+  border-bottom: 2px solid var(--border);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--usage-session);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--usage-session);
+  outline-offset: -2px;
+}
+
+/* Ligne de limite (Figma 6:324) : éléments espacés de 6. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.detail,
+.sectionTitle {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.pace {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.pace[data-ahead="true"] {
+  color: var(--usage-session);
+}
+
+.separator {
+  flex-shrink: 0;
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--border);
+}
+
+/* Pousse le pied en bas du panneau de 465 px, sans ajouter d'espacement. */
+.footerSeparator {
+  composes: separator;
+  margin-top: auto;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}

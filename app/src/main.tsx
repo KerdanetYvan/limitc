@@ -8,9 +8,12 @@ const root = document.getElementById("root");
 if (!root) throw new Error("#root introuvable");
 
 // La galerie n'existe qu'en développement (http://localhost:1420/?gallery).
-const showGallery =
-  import.meta.env.DEV && new URLSearchParams(location.search).has("gallery");
+const gallery = import.meta.env.DEV
+  ? new URLSearchParams(location.search).get("gallery")
+  : null;
 
 createRoot(root).render(
-  <StrictMode>{showGallery ? <Gallery /> : <App />}</StrictMode>,
+  <StrictMode>
+    {gallery !== null ? <Gallery page={gallery} /> : <App />}
+  </StrictMode>,
 );
