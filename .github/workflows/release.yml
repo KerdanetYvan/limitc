@@ -1,15 +1,105 @@
-# Chaîne de release : construite en phase 6 (SPEC §13).
-# En attendant, ce workflow ne se lance qu'à la main et ne publie rien.
+# Chaîne de release (SPEC §13 et docs/RELEASING.md).
+#
+# Un tag vX.Y.Z poussé sur main déclenche ce workflow. Il attend l'approbation de l'environnement
+# `release` (le seul à détenir la clé de signature des mises à jour), puis :
+# - vérifie que le tag correspond aux numéros de version ;
+# - construit l'installeur NSIS (par utilisateur, sans droits admin, DLL incluse) ;
+# - signe les artefacts de mise à jour et génère latest.json ;
+# - ajoute les sommes SHA-256 et une attestation de provenance ;
+# - crée une release en **brouillon**. La publier reste un geste manuel.
 name: Release
 
 on:
-  workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  placeholder:
-    runs-on: ubuntu-latest
+  release:
+    name: Brouillon de release
+    runs-on: windows-latest
+    environment: release
+    permissions:
+      contents: write # créer la release et y déposer les fichiers
+      id-token: write # attestation de provenance
+      attestations: write
+    defaults:
+      run:
+        shell: bash
     steps:
-      - run: echo "La chaîne de release arrive en phase 6."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: app/package.json
+
+      # Pas de cache dans ce workflow : une release se construit toujours à partir de zéro.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Le tag correspond aux versions
+        run: node scripts/check-versions.mjs "$GITHUB_REF_NAME"
+
+      - name: Notes de version (CHANGELOG.md)
+        id: notes
+        run: |
+          {
+            echo "body<<LIMITC_NOTES_END"
+            node scripts/release-notes.mjs "$GITHUB_REF_NAME"
+            echo "LIMITC_NOTES_END"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Dépendances front
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+
+      - name: Toolchain Rust
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: DLL de la barre des tâches
+        run: node scripts/prepare-deskband-dll.mjs
+
+      - name: Installeur, signatures et brouillon
+        id: tauri
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: app
+          tauriScript: pnpm tauri
+          args: --config src-tauri/tauri.release.conf.json --config src-tauri/tauri.updater.conf.json
+          tagName: ${{ github.ref_name }}
+          releaseName: LimitC ${{ github.ref_name }}
+          releaseBody: ${{ steps.notes.outputs.body }}
+          releaseDraft: true
+          prerelease: false
+          uploadUpdaterJson: true
+
+      - name: Sommes SHA-256
+        id: sums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACTS: ${{ steps.tauri.outputs.artifactPaths }}
+        run: |
+          mapfile -t files < <(node -e 'for (const f of JSON.parse(process.env.ARTIFACTS)) console.log(f)')
+          node scripts/sha256sums.mjs SHA256SUMS.txt "${files[@]}"
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --clobber
+          {
+            echo "paths<<LIMITC_PATHS_END"
+            printf '%s\n' "${files[@]}"
+            echo "LIMITC_PATHS_END"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Attestation de provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.sums.outputs.paths }}

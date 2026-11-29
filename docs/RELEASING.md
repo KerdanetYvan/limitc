@@ -1,29 +1,44 @@
 # Publier une version
 
-> La chaîne de release (`release.yml`) est construite en phase 6. Ce document décrit la procédure cible (SPEC §13).
+Procédure de la SPEC §13. Un seul numéro de version (SemVer) pour l'app et le plugin.
 
-## Numéro de version
+## 1. PR de release
 
-SemVer, un seul numéro pour l'app et le plugin. Il apparaît dans :
+Sur une branche `chore/release-vX.Y.Z`, depuis `main` à jour :
 
-- `app/package.json`
-- `app/src-tauri/Cargo.toml` (et `Cargo.lock`)
-- `app/src-tauri/tauri.conf.json`
-- `plugin/.claude-plugin/plugin.json`
-- la constante `PLUGIN_VERSION` de `plugin/hooks/register.js`
-
-```sh
-node scripts/bump-version.mjs 1.2.3   # met tout à jour
-node scripts/check-versions.mjs       # vérifie (lancé aussi en CI)
+```powershell
+node scripts/bump-version.mjs X.Y.Z                    # package.json, Cargo.toml, Cargo.lock, tauri.conf.json, plugin.json, constante du mod
+npx git-cliff@2.14.2 --tag vX.Y.Z -o CHANGELOG.md      # à partir des titres de PR
+node scripts/check-versions.mjs vX.Y.Z                 # tout doit valoir X.Y.Z
+node scripts/release-notes.mjs vX.Y.Z                  # les notes qui seront publiées
 ```
 
-## Procédure
+**Relire `CHANGELOG.md` à la main** : la section de la version devient la description de la release et les notes de mise à jour affichées dans l'app (`latest.json`). Puis ouvrir la PR « chore(release): vX.Y.Z » et la fusionner une fois la CI verte.
 
-1. Ouvrir une PR « chore(release): vX.Y.Z » : versions et `CHANGELOG.md` (généré avec git-cliff, relu à la main).
-2. Après fusion, pousser le tag `vX.Y.Z` sur `main`.
-3. `release.yml` vérifie que le tag correspond aux versions, construit l'installeur NSIS (installation par utilisateur, sans droits admin, DLL incluse) avec `tauri-apps/tauri-action@v1`, signe les artefacts de mise à jour, génère `latest.json`, les sommes SHA-256 et une attestation de provenance, puis crée une **release en brouillon**.
-4. Tester l'installeur du brouillon : installation neuve, et installation par-dessus la version précédente.
-5. Publier la release à la main. C'est ce geste qui rend la mise à jour visible aux utilisateurs.
+## 2. Tag
+
+```powershell
+git switch main
+git pull --ff-only
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
+Le tag lance `release.yml`, qui attend ton **approbation** (environnement `release`) : GitHub → Actions → le run « Release » → **Review deployments** → **Approve and deploy**.
+
+Le workflow vérifie que le tag correspond aux versions, construit l'installeur NSIS (installation par utilisateur, sans droits admin, `deskband11lib.dll` incluse), signe les artefacts de mise à jour, génère `latest.json`, ajoute `SHA256SUMS.txt` et une attestation de provenance, puis crée une **release en brouillon**.
+
+## 3. Tester le brouillon
+
+Sur GitHub → Releases → le brouillon :
+
+- les fichiers attendus sont là : `LimitC_X.Y.Z_x64-setup.exe`, sa signature `.sig`, `latest.json`, `SHA256SUMS.txt` ;
+- installation neuve sur une machine propre (ou un compte Windows de test), puis installation par-dessus la version précédente ;
+- l'attestation se vérifie : `gh attestation verify LimitC_X.Y.Z_x64-setup.exe --repo KerdanetYvan/limitc`.
+
+## 4. Publier
+
+Sur le brouillon : **Edit** → **Publish release**. C'est ce geste qui rend la mise à jour visible aux utilisateurs (`releases/latest` ne sert jamais un brouillon).
 
 Une release défectueuse se corrige par une version supérieure : pas de retour en arrière automatique.
 
@@ -33,5 +48,6 @@ Le plugin est diffusé depuis `main`, donc **avant** la publication de la releas
 
 ## Clés
 
-- **Clé de mise à jour** (`tauri signer generate`) : clé publique dans `tauri.conf.json` ; clé privée et mot de passe dans les secrets de l'environnement GitHub `release`, plus une sauvegarde hors ligne. La perdre empêche de mettre à jour les installations existantes. Ne jamais la committer.
+- **Clé de mise à jour** (`pnpm tauri signer generate`) : la clé publique est dans `app/src-tauri/tauri.conf.json` (`plugins.updater.pubkey`) ; la clé privée et son mot de passe sont les secrets `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` de l'environnement GitHub `release`, avec une sauvegarde hors ligne. La perdre empêche de mettre à jour les installations existantes. Ne jamais la committer.
+- Les artefacts de mise à jour ne sont créés qu'en release (`tauri.updater.conf.json`) : la CI des PR n'a pas accès à la clé.
 - **Signature Windows** (distincte) : absente au début, d'où l'avertissement SmartScreen. Candidater ensuite à SignPath Foundation. Quand elle sera ajoutée, signer l'installeur **avant** de générer sa signature de mise à jour, sinon la vérification échoue.
