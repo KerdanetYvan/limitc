@@ -10,7 +10,7 @@ Un petit widget à côté de la zone de notification, comme le module météo, a
 
 [English version](README.md)
 
-> **En cours de développement.** LimitC n'est pas encore publié. Les sections ci-dessous décrivent le fonctionnement prévu en v1.
+> **Version préliminaire (0.x).** LimitC fonctionne et se met à jour tout seul ; la version 1.0.0 suivra une fois la chaîne de mise à jour éprouvée sur de vraies installations. Les retours sont bienvenus dans les [issues](https://github.com/KerdanetYvan/limitc/issues).
 
 <!-- Capture ou GIF des thèmes sombre et clair : docs/images/ -->
 
@@ -31,7 +31,13 @@ Un petit widget à côté de la zone de notification, comme le module météo, a
 
    Dans une session Claude Code, la même commande s'écrit `/plugin install limitc --marketplace KerdanetYvan/limitc`.
 
-Envoie ensuite un message dans Claude Code : les jauges se remplissent.
+Au premier lancement, un panneau d'accueil s'ouvre au-dessus du widget et coche ces étapes au fur et à mesure. Envoie un message dans Claude Code : les jauges se remplissent.
+
+## Utilisation
+
+- **Survole** le widget : un panneau s'ouvre avec le détail, en deux onglets. « Maintenant » montre les limites 5 h et hebdo, ton rythme par rapport à la fenêtre, le modèle actif et le remplissage du contexte. « Vue d'ensemble » montre les 7 derniers jours de la limite hebdo.
+- **Clique** sur le widget pour garder le panneau ouvert ; un second clic, Échap ou un clic ailleurs le ferme.
+- **Clic droit** sur le widget : aide, recherche de mises à jour, vérification automatique, lancement au démarrage, version installée, quitter.
 
 ### « Windows a protégé votre ordinateur »
 
@@ -39,7 +45,7 @@ L'installeur n'est pas encore signé : Microsoft Defender SmartScreen affiche un
 
 ## Mises à jour
 
-- **App** : LimitC cherche une nouvelle version sur GitHub au démarrage puis une fois par jour. Une pastille sur le widget te prévient ; rien ne s'installe sans ton clic. La vérification automatique se désactive depuis le menu du clic droit.
+- **App** : LimitC cherche une nouvelle version sur GitHub au démarrage puis une fois par jour, ou quand tu choisis « Rechercher des mises à jour » dans le menu du clic droit. Une pastille sur le widget et un bouton « Mettre à jour » dans le panneau te préviennent ; rien ne s'installe sans ton clic. « Installer et redémarrer » télécharge la mise à jour signée, l'installe et relance LimitC. La vérification automatique se désactive depuis le menu du clic droit (« Vérifier automatiquement »).
 - **Plugin** : lance `claude plugin update limitc@limitc`. La mise à jour automatique des marketplaces tierces est désactivée par défaut dans Claude Code ; pour l'activer, lance `/plugin`, ouvre l'onglet **Marketplaces**, sélectionne `limitc` et active la mise à jour automatique.
 
 ## Confidentialité
@@ -65,7 +71,8 @@ L'installeur n'est pas encore signé : Microsoft Defender SmartScreen affiche un
 
 - **Le widget n'apparaît pas** : redémarre l'Explorateur (Gestionnaire des tâches → Explorateur Windows → Redémarrer). LimitC se replace dans la barre.
 - **Le widget reste sur « En attente de Claude Code »** : vérifie que le plugin est installé (`claude plugin list`), puis envoie un message dans Claude Code.
-- **« Plugin à mettre à jour »** : lance `claude plugin update limitc@limitc`.
+- **« Plugin à mettre à jour »** dans le panneau : lance `claude plugin update limitc@limitc` (le bouton du panneau la copie).
+- **Une mise à jour a échoué** : le panneau propose « Réessayer » et un lien vers la release sur GitHub, où télécharger l'installeur à la main.
 
 ## Développement
 
