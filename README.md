@@ -10,7 +10,7 @@ A small widget next to the notification area, like the weather widget, with two 
 
 [Version française](README.fr.md)
 
-> **Work in progress.** LimitC is not released yet. The sections below describe how it will work in v1.
+> **Early version (0.x).** LimitC works and updates itself; version 1.0.0 will follow once the update chain has been proven on real installs. Feedback is welcome in the [issues](https://github.com/KerdanetYvan/limitc/issues).
 
 <!-- Screenshot or GIF of the dark and light themes: docs/images/ -->
 
@@ -33,7 +33,13 @@ The interface is in French in v1.
 
    At the prompt of a Claude Code session, the same command is `/plugin install limitc --marketplace KerdanetYvan/limitc`.
 
-Then send any message in Claude Code: the gauges fill in.
+On first launch, a welcome panel opens above the widget and ticks these steps as they happen. Send any message in Claude Code: the gauges fill in.
+
+## Using LimitC
+
+- **Hover** the widget: a panel opens with the details, in two tabs. "Maintenant" shows the 5-hour and weekly limits, your pace against the window, the active model and the context fill. "Vue d'ensemble" shows the last 7 days of the weekly limit.
+- **Click** the widget to keep the panel open; click again, press Escape or click elsewhere to close it.
+- **Right-click** the widget: help, check for updates, automatic update check, start with Windows, installed version, quit.
 
 ### "Windows protected your PC"
 
@@ -41,7 +47,7 @@ The installer is not code-signed yet, so Microsoft Defender SmartScreen warns yo
 
 ## Updates
 
-- **App**: LimitC checks GitHub for a new version at startup and once a day. A dot on the widget tells you; nothing installs without your click. You can turn the automatic check off from the right-click menu.
+- **App**: LimitC checks GitHub for a new version at startup and once a day, or when you choose "Rechercher des mises à jour" in the right-click menu. A dot on the widget and a "Mettre à jour" button in the panel tell you; nothing installs without your click. "Installer et redémarrer" downloads the signed update, installs it and restarts LimitC. You can turn the automatic check off from the right-click menu ("Vérifier automatiquement").
 - **Plugin**: run `claude plugin update limitc@limitc`. Automatic updates of third-party marketplaces are off by default in Claude Code; to turn them on, run `/plugin`, open the **Marketplaces** tab, select `limitc` and enable auto-update.
 
 ## Privacy
@@ -66,8 +72,9 @@ The installer is not code-signed yet, so Microsoft Defender SmartScreen warns yo
 ## Troubleshooting
 
 - **The widget does not appear**: restart Explorer (Task Manager → Windows Explorer → Restart). LimitC places itself back in the taskbar.
-- **The widget stays on "Waiting for Claude Code"**: check the plugin is installed (`claude plugin list`), then send a message in Claude Code.
-- **"Plugin to update"**: run `claude plugin update limitc@limitc`.
+- **The widget stays on "En attente de Claude Code"**: check the plugin is installed (`claude plugin list`), then send a message in Claude Code.
+- **"Plugin à mettre à jour"** in the panel: run `claude plugin update limitc@limitc` (the panel's button copies it).
+- **An update failed**: the panel offers "Réessayer" and a link to the release on GitHub, where you can download the installer by hand.
 
 ## Development
 
