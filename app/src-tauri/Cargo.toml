@@ -1,6 +1,6 @@
 [package]
 name = "limitc"
-version = "0.0.1"
+version = "0.0.2"
 description = "Claude Code usage limits in the Windows 11 taskbar"
 authors = ["Yvan Kerdanet"]
 license = "MIT"
