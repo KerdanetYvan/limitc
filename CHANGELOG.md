@@ -9,6 +9,7 @@ Entries are generated with [git-cliff](https://git-cliff.org/) and reviewed by h
 ### Added
 
 - **app:** In-app updates with the flyout update panel (#11)
+
 ## [0.0.1] - 2026-11-29
 
 ### Added
@@ -29,4 +30,5 @@ Entries are generated with [git-cliff](https://git-cliff.org/) and reviewed by h
 - Initial repository setup
 - Check pull request titles (#1)
 - Release workflow with signed updates and provenance (#9)
+
 

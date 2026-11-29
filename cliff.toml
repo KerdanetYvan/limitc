@@ -22,6 +22,9 @@ body = """
 - {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | split(pat="\n") | first | upper_first }}\
 {% endfor %}
 {% endfor %}
+{# Ligne vide avant la version suivante : l'expression vide empêche `trim` de retirer le saut
+   de ligne qui la précède. #}\
+{{ "" }}
 """
 trim = true
 footer = ""
