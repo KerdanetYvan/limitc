@@ -52,7 +52,7 @@ pub fn get_usage(store: State<'_, UsageStore>) -> UsageState {
 }
 
 /// `<LOCALAPPDATA>\LimitC`, ou le dossier donné par `LIMITC_DATA_DIR`.
-fn data_dir() -> Option<PathBuf> {
+pub fn data_dir() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os(DATA_DIR_ENV) {
         return Some(PathBuf::from(dir));
     }
