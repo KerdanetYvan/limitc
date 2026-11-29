@@ -17,9 +17,11 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "nsis"
-    ],
+    "targets": ["nsis"],
+    "publisher": "Yvan Kerdanet",
+    "copyright": "© 2026 Yvan Kerdanet — MIT",
+    "homepage": "https://github.com/KerdanetYvan/limitc",
+    "shortDescription": "Limites d'utilisation de Claude Code dans la barre des tâches",
     "windows": {
       "nsis": {
         "installMode": "currentUser"
@@ -32,5 +34,16 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg0Njc4ODI4RkEyMDQyOTgKUldTWVFpRDZLSWhuaFBYZUFGdmY3UDU3L3pSekQvbkVCcCtsNllNd1RDOHlvK29GWnducGVzeE8K",
+      "endpoints": [
+        "https://github.com/KerdanetYvan/limitc/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
