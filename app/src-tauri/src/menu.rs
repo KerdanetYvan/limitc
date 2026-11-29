@@ -1,8 +1,7 @@
 //! Menu du clic droit sur le widget et lancement au démarrage de Windows (SPEC §4).
 //!
-//! Entrées : « Aide », « Lancer au démarrage » (coche), la version installée, « Quitter ».
-//! « Rechercher des mises à jour » et « Vérifier automatiquement » arrivent avec la mise à jour
-//! (phase 7).
+//! Entrées : « Aide », « Rechercher des mises à jour », « Vérifier automatiquement » (coche),
+//! « Lancer au démarrage » (coche), la version installée, « Quitter ».
 
 use std::path::PathBuf;
 
@@ -11,9 +10,11 @@ use tauri::{AppHandle, Runtime};
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::settings;
-use crate::{onboarding, taskbar, usage};
+use crate::{onboarding, taskbar, updater, usage};
 
 const HELP_ID: &str = "help";
+const CHECK_UPDATES_ID: &str = "check-updates";
+const AUTO_CHECK_ID: &str = "auto-check";
 const AUTOSTART_ID: &str = "autostart";
 const QUIT_ID: &str = "quit";
 
@@ -54,6 +55,21 @@ pub fn show_context_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let version = format!("Version {}", app.package_info().version);
 
     let help = MenuItem::with_id(app, HELP_ID, "Aide", true, None::<&str>)?;
+    let check_updates = MenuItem::with_id(
+        app,
+        CHECK_UPDATES_ID,
+        "Rechercher des mises à jour",
+        true,
+        None::<&str>,
+    )?;
+    let auto_check = CheckMenuItem::with_id(
+        app,
+        AUTO_CHECK_ID,
+        "Vérifier automatiquement",
+        true,
+        updater::auto_check(app),
+        None::<&str>,
+    )?;
     let start = CheckMenuItem::with_id(
         app,
         AUTOSTART_ID,
@@ -68,6 +84,8 @@ pub fn show_context_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         app,
         &[
             &help,
+            &check_updates,
+            &auto_check,
             &start,
             &PredefinedMenuItem::separator(app)?,
             &installed,
@@ -81,6 +99,8 @@ pub fn show_context_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 pub fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     match event.id().as_ref() {
         HELP_ID => onboarding::open_help(app.clone()),
+        CHECK_UPDATES_ID => updater::check_now(app),
+        AUTO_CHECK_ID => updater::toggle_auto_check(app),
         AUTOSTART_ID => toggle_autostart(app),
         QUIT_ID => app.exit(0),
         _ => {}

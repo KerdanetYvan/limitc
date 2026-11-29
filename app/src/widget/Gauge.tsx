@@ -8,10 +8,18 @@ type GaugeProps = {
   size?: "compact" | "large";
   /** Nom lu par les lecteurs d'écran. */
   label?: string;
+  /** `false` : reste orange à 100 % (barre de progression, SPEC §14). */
+  critical?: boolean;
 };
 
 /** Jauge remplie de gauche à droite (Figma 6:282). À 100 % : couleur `usage-critical`. */
-export function Gauge({ limit, percent, size = "compact", label }: GaugeProps) {
+export function Gauge({
+  limit,
+  percent,
+  size = "compact",
+  label,
+  critical = true,
+}: GaugeProps) {
   const clamped = Math.min(100, Math.max(0, percent));
   return (
     <div
@@ -26,7 +34,7 @@ export function Gauge({ limit, percent, size = "compact", label }: GaugeProps) {
       <div
         className={styles.fill}
         data-limit={limit}
-        data-critical={clamped >= 100}
+        data-critical={critical && clamped >= 100}
         style={{ width: `${clamped}%` }}
       />
     </div>

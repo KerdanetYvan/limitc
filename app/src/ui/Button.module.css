@@ -1,0 +1,28 @@
+/* Figma 15:768 (principal) et 22:878 (secondaire) : 32 px de haut, rayon 4, texte 12 semi-gras. */
+.button {
+  width: 100%;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--usage-session);
+  color: var(--bg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.button[data-variant="secondary"] {
+  border-color: var(--usage-track);
+  background: transparent;
+  color: var(--text);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+}

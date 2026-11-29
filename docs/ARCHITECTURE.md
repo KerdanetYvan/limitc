@@ -29,7 +29,8 @@ Un mod Claude Code (hooks en JavaScript) qui, à chaque mesure de la session, é
 - `src/onboarding.rs` : premier lancement (SPEC §9). Sans limite connue au démarrage, ouvre le flyout épinglé dès que le widget est dans la barre ; commande « Aide » (README, via `tauri-plugin-opener`).
 
 - `src/menu.rs` : menu du clic droit (« Aide », « Lancer au démarrage », version, « Quitter ») et lancement au démarrage de Windows, activé une seule fois par défaut (jamais en développement).
-- `src/settings.rs` : réglages persistants dans `<LOCALAPPDATA>\LimitC\settings.json`.
+- `src/settings.rs` : réglages persistants dans `<LOCALAPPDATA>\LimitC\settings.json` (lancement au démarrage, vérification automatique, version écartée par « Plus tard »).
+- `src/updater.rs` : mise à jour (SPEC §14) avec `tauri-plugin-updater` : vérification au démarrage puis toutes les 24 h, et à la demande ; état envoyé aux pages (`update://state`) ; commandes du panneau (installer, réessayer, plus tard, fermer, voir sur GitHub). Seule connexion réseau de l'app : `latest.json` et l'installeur sur GitHub.
 - `src/lib.rs` : assemblage ; instance unique (`tauri-plugin-single-instance`) : relancer LimitC ouvre le flyout de l'instance en cours.
 
 Deux pages web, une par fenêtre : `index.html` (widget) et `flyout.html` (flyout, qui affiche aussi le premier lancement tant qu'aucune limite n'est connue).
@@ -42,6 +43,7 @@ React + TypeScript + CSS Modules. Le thème (`data-theme` sur `<html>`) est pos�
 - `widget/widgetView.ts` : logique pure qui choisit l'état du widget (jauges, limite épuisée, en attente) ; `widget/format.ts` : pourcentages et comptes à rebours. Testés avec Vitest.
 - `widget/Widget.tsx`, `widget/Gauge.tsx` : le widget « Empilé » (Figma `6:323`) et la jauge (`6:282`). Les icônes SVG viennent de Figma, telles quelles (`assets/icons/`).
 - `flyout/` : le flyout (Figma `11:742`). `format.ts` (rythme, lignes de réinitialisation, âge, nom du modèle) et `chart.ts` (géométrie de la courbe 7 jours de part et d'autre d'un reset) sont purs et testés ; `WeeklyChart.tsx` dessine la courbe en SVG fait main.
+- `update/` : panneau de mise à jour (Figma `22:982`, quatre états) et notes de version en texte brut ; `flyout/Banner.tsx` : bandeaux « Version X disponible » et « Plugin à mettre à jour » (Figma `22:908`) ; `ui/Button.tsx` : boutons principal et secondaire.
 - `onboarding/` : le panneau du premier lancement (Figma `15:770`), affiché par `flyout/FlyoutApp.tsx` tant qu'aucune limite n'est connue ; la commande copiée est dans `constants.ts`.
 - `hooks/useNow.ts` : l'heure, rafraîchie chaque minute pour les comptes à rebours.
 - `dev/Gallery.tsx` : en développement seulement, `?gallery` (widget), `?gallery=flyout` et `?gallery=onboarding` affichent tous les états dans les deux thèmes, pour comparer avec Figma.

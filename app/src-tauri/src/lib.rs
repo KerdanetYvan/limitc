@@ -3,6 +3,7 @@ mod menu;
 mod onboarding;
 mod settings;
 mod taskbar;
+mod updater;
 mod usage;
 
 use tauri::{AppHandle, Emitter, Runtime};
@@ -49,7 +50,8 @@ pub fn run() {
                 ])
                 .build(),
         )
-        .plugin(tauri_plugin_autostart::Builder::new().build());
+        .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build());
     let builder = taskbar::register_plugin(builder).plugin(tauri_plugin_opener::init());
 
     builder
@@ -60,6 +62,13 @@ pub fn run() {
             flyout::flyout_blur,
             flyout::flyout_resize,
             onboarding::open_help,
+            updater::update_get,
+            updater::update_show,
+            updater::update_install,
+            updater::update_check,
+            updater::update_later,
+            updater::update_close,
+            updater::update_open_release,
         ])
         .on_menu_event(menu::on_menu_event)
         .setup(|app| {
@@ -67,6 +76,7 @@ pub fn run() {
             // Avant le widget : sa page demande l'état dès son chargement.
             let initial = usage::start(app.handle());
             flyout::setup(app.handle())?;
+            updater::setup(app.handle());
             onboarding::open_at_startup(app.handle(), &initial);
             let handle = app.handle().clone();
             taskbar::start(app.handle(), move |event| on_pointer(&handle, event))?;

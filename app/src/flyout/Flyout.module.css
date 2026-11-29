@@ -100,6 +100,18 @@
   background: var(--border);
 }
 
+/* Bandeaux de mise à jour : poussés en bas avec le pied, le panneau grandit avec eux. */
+.banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.banners + .footerSeparator {
+  margin-top: 0;
+}
+
 /* Pousse le pied en bas du panneau de 465 px, sans ajouter d'espacement. */
 .footerSeparator {
   composes: separator;
