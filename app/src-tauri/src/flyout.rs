@@ -272,6 +272,7 @@ fn apply<R: Runtime>(app: &AppHandle<R>, action: Action, height: f64) {
             if let Err(error) = taskbar::hide(&window) {
                 log::warn!("flyout non caché : {error}");
             }
+            crate::updater::on_flyout_hidden(app);
         }
         Action::Focus => {
             if let Err(error) = taskbar::activate(&window) {

@@ -356,7 +356,7 @@ Sous Windows, l'app se ferme pendant l'installation : vérifier qu'elle se relan
 ### Maquette
 - Pastille : propriété `Mise à jour` du widget `6:323` (6 px, `usage-session`, coin haut droit).
 - Bandeaux du flyout : `22:908` (`Type=Application`, `Type=Plugin`), activés par les propriétés `Mise à jour disponible` et `Plugin à mettre à jour` du flyout `11:742`. Le flyout fait au moins 465 px de haut et grandit avec un bandeau.
-- Fenêtre : `22:982` (320 de large, hauteur selon le contenu), états `Disponible` `22:942`, `Téléchargement` `22:955`, `Échec` `22:964`, `À jour` `22:974`.
+- Fenêtre : `22:982` (320 de large, hauteur selon le contenu), états `Disponible` `22:942`, `Téléchargement` `22:955`, `Échec` `22:964`, `À jour` `22:974`. **Affichée dans le flyout**, épinglé au-dessus du widget, à la place de ses onglets, comme le premier lancement (décision du 29/11/2026).
 - Bouton secondaire : `22:878`.
 - La barre de progression reprend la jauge session, mais reste orange à 100 % (pas `usage-critical`).
 - « À jour » ne s'affiche qu'après une recherche manuelle. Recherche manuelle en échec : état `Échec` avec le titre « Vérification impossible ».

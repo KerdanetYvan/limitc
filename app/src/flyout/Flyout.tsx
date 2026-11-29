@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import type { Limit, UsageState } from "../usage/types";
 import { formatPercent } from "../widget/format";
 import {
@@ -20,6 +20,8 @@ type FlyoutProps = {
   now: number;
   tab: FlyoutTab;
   onTabChange: (tab: FlyoutTab) => void;
+  /** Bandeaux de mise à jour (app, plugin), au-dessus du pied (SPEC §14). */
+  banners?: ReactNode;
 };
 
 /** Détail et rythme d'une limite ; rien si sa fenêtre est déjà passée. */
@@ -42,7 +44,7 @@ function timing(
  * aucune source officielle (SPEC §8).
  */
 export const Flyout = forwardRef<HTMLDivElement, FlyoutProps>(function Flyout(
-  { usage, now, tab, onTabChange },
+  { usage, now, tab, onTabChange, banners },
   ref,
 ) {
   const { session, weekly, weeklyFable, current } = usage;
@@ -127,6 +129,7 @@ export const Flyout = forwardRef<HTMLDivElement, FlyoutProps>(function Flyout(
         </>
       )}
 
+      {banners && <div className={styles.banners}>{banners}</div>}
       <hr className={styles.footerSeparator} />
       <footer className={styles.footer}>
         <span>Dernière mise à jour</span>

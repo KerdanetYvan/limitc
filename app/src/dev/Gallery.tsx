@@ -1,4 +1,7 @@
+import { Banner } from "../flyout/Banner";
 import { Flyout } from "../flyout/Flyout";
+import type { UpdateState } from "../update/types";
+import { UpdatePanel } from "../update/UpdatePanel";
 import { Onboarding } from "../onboarding/Onboarding";
 import { EMPTY_USAGE } from "../usage/types";
 import { useNow } from "../hooks/useNow";
@@ -15,10 +18,81 @@ const themeName = (theme: (typeof THEMES)[number]) =>
  * Développement seulement. `?gallery` : tous les états du widget, dans les deux thèmes, au
  * repos et au survol, sur le fond de la barre des tâches. `?gallery=flyout` : le flyout, ses
  * deux onglets, dans les deux thèmes. `?gallery=onboarding` : les étapes du premier lancement.
+ * `?gallery=update` : les états du panneau de mise à jour et les bandeaux du flyout.
  * Sert à comparer avec Figma.
  */
 export function Gallery({ page }: { page: string }) {
   const now = useNow();
+
+  if (page === "update") {
+    const base: UpdateState = {
+      currentVersion: "1.0.0",
+      available: {
+        version: "1.1.0",
+        notes: [
+          "- Courbe hebdomadaire plus précise",
+          "- Correction après redémarrage de l'Explorateur",
+        ].join("\n"),
+      },
+      dot: true,
+      panel: "available",
+      progress: 60,
+      failure: "install",
+      checkedAt: now,
+      autoCheck: true,
+    };
+    const panels: UpdateState["panel"][] = [
+      "available",
+      "downloading",
+      "failed",
+      "upToDate",
+    ];
+    const noop = () => {};
+    const actions = {
+      install: noop,
+      check: noop,
+      later: noop,
+      close: noop,
+      openRelease: noop,
+    };
+    return (
+      <main className={styles.flyouts}>
+        {THEMES.map((theme) => (
+          <section key={theme} data-theme={theme} className={styles.flyoutRow}>
+            <h2 className={styles.title}>{themeName(theme)}</h2>
+            {panels.map((panel) => (
+              <UpdatePanel
+                key={panel}
+                update={{ ...base, panel }}
+                now={now}
+                actions={actions}
+              />
+            ))}
+            <Flyout
+              usage={demoUsage("gauges", now)}
+              now={now}
+              tab="now"
+              onTabChange={noop}
+              banners={
+                <>
+                  <Banner
+                    message="Version 1.1.0 disponible"
+                    action="Mettre à jour"
+                    onAction={noop}
+                  />
+                  <Banner
+                    message="Plugin à mettre à jour"
+                    action="Copier la commande"
+                    onAction={noop}
+                  />
+                </>
+              }
+            />
+          </section>
+        ))}
+      </main>
+    );
+  }
 
   if (page === "onboarding") {
     const states = [

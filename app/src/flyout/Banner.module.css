@@ -1,0 +1,16 @@
+/* Figma 22:900 / 22:904 : fond `hover`, rayon 6, marges 10, éléments espacés de 8. */
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.message {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}

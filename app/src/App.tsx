@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useNow } from "./hooks/useNow";
 import { EMPTY_USAGE } from "./usage/types";
 import { useUsage } from "./usage/useUsage";
+import { useUpdate } from "./update/useUpdate";
 import { Widget } from "./widget/Widget";
 import { widgetView } from "./widget/widgetView";
 import styles from "./App.module.css";
@@ -14,10 +15,10 @@ export type PointerAction = "enter" | "leave" | "click";
 export function App() {
   const now = useNow();
   const usage = useUsage() ?? EMPTY_USAGE;
+  const update = useUpdate();
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
-    // Le clic épinglera le flyout en phase 4.
     const unlisten = listen<PointerAction>(POINTER_EVENT, ({ payload }) => {
       if (payload === "enter") setHovered(true);
       else if (payload === "leave") setHovered(false);
@@ -32,7 +33,7 @@ export function App() {
       <Widget
         view={widgetView(usage, now)}
         hovered={hovered}
-        updateAvailable={false}
+        updateAvailable={update?.dot ?? false}
       />
     </div>
   );
