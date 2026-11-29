@@ -28,6 +28,10 @@ Un mod Claude Code (hooks en JavaScript) qui, à chaque mesure de la session, é
 - `src/flyout.rs` : la fenêtre du flyout (SPEC §8). Machine à états pure et testée (survol, délai de fermeture de 300 ms, épinglage au clic, Échap, clic ailleurs) et placement au-dessus du widget. Le flyout s'affiche sans prendre le focus ; épinglé, il le prend malgré le verrou de premier plan de Windows (`taskbar::activate`).
 - `src/onboarding.rs` : premier lancement (SPEC §9). Sans limite connue au démarrage, ouvre le flyout épinglé dès que le widget est dans la barre ; commande « Aide » (README, via `tauri-plugin-opener`).
 
+- `src/menu.rs` : menu du clic droit (« Aide », « Lancer au démarrage », version, « Quitter ») et lancement au démarrage de Windows, activé une seule fois par défaut (jamais en développement).
+- `src/settings.rs` : réglages persistants dans `<LOCALAPPDATA>\LimitC\settings.json`.
+- `src/lib.rs` : assemblage ; instance unique (`tauri-plugin-single-instance`) : relancer LimitC ouvre le flyout de l'instance en cours.
+
 Deux pages web, une par fenêtre : `index.html` (widget) et `flyout.html` (flyout, qui affiche aussi le premier lancement tant qu'aucune limite n'est connue).
 
 ## L'UI (`app/src/`)

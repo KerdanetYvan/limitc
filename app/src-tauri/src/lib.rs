@@ -1,26 +1,16 @@
 mod flyout;
+mod menu;
 mod onboarding;
+mod settings;
 mod taskbar;
 mod usage;
 
-use tauri::menu::{Menu, MenuItem};
 use tauri::{AppHandle, Emitter, Runtime};
 
 use taskbar::PointerEvent;
 
-const QUIT_MENU_ID: &str = "quit";
-
 /// Événement envoyé au widget pour chaque action de la souris : "enter", "leave" ou "click".
 const POINTER_EVENT: &str = "widget://pointer";
-
-fn show_context_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    let Some(window) = taskbar::widget_window(app) else {
-        return Ok(());
-    };
-    let quit = MenuItem::with_id(app, QUIT_MENU_ID, "Quitter", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&quit])?;
-    window.popup_menu(&menu)
-}
 
 fn on_pointer<R: Runtime>(app: &AppHandle<R>, event: PointerEvent) {
     let name = match event {
@@ -28,7 +18,7 @@ fn on_pointer<R: Runtime>(app: &AppHandle<R>, event: PointerEvent) {
         PointerEvent::Leave => "leave",
         PointerEvent::Click => "click",
         PointerEvent::ContextMenu => {
-            if let Err(error) = show_context_menu(app) {
+            if let Err(error) = menu::show_context_menu(app) {
                 log::warn!("menu contextuel impossible : {error}");
             }
             return;
@@ -41,17 +31,25 @@ fn on_pointer<R: Runtime>(app: &AppHandle<R>, event: PointerEvent) {
 }
 
 pub fn run() {
-    let builder = tauri::Builder::default().plugin(
-        tauri_plugin_log::Builder::new()
-            .level(log::LevelFilter::Info)
-            .targets([
-                tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Stdout),
-                tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir {
-                    file_name: None,
-                }),
-            ])
-            .build(),
-    );
+    // Une seule instance (SPEC §4) : le plugin doit être enregistré en premier. Relancer LimitC
+    // alors qu'il tourne déjà ouvre simplement le flyout.
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || flyout::open_pinned(&handle));
+        }))
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(log::LevelFilter::Info)
+                .targets([
+                    tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Stdout),
+                    tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir {
+                        file_name: None,
+                    }),
+                ])
+                .build(),
+        )
+        .plugin(tauri_plugin_autostart::Builder::new().build());
     let builder = taskbar::register_plugin(builder).plugin(tauri_plugin_opener::init());
 
     builder
@@ -63,12 +61,9 @@ pub fn run() {
             flyout::flyout_resize,
             onboarding::open_help,
         ])
-        .on_menu_event(|app, event| {
-            if event.id() == QUIT_MENU_ID {
-                app.exit(0);
-            }
-        })
+        .on_menu_event(menu::on_menu_event)
         .setup(|app| {
+            menu::enable_autostart_once(app.handle());
             // Avant le widget : sa page demande l'état dès son chargement.
             let initial = usage::start(app.handle());
             flyout::setup(app.handle())?;
