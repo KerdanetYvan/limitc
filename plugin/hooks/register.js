@@ -2,7 +2,7 @@
 // l'app LimitC (SPEC §3). Aucune interface, aucun contenu de conversation, aucun réseau.
 
 /** Égale à la version de `plugin.json` (vérifié par scripts/check-versions.mjs). */
-export const PLUGIN_VERSION = "0.0.0";
+export const PLUGIN_VERSION = "0.0.1";
 
 /** Version du format des relevés. N'évolue que par ajout (SPEC §13). */
 export const SCHEMA = 1;

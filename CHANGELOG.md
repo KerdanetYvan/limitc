@@ -4,8 +4,24 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 Entries are generated with [git-cliff](https://git-cliff.org/) and reviewed by hand.
 
-## [Unreleased]
+## [0.0.1] - 2026-11-29
 
 ### Added
 
-- Repository setup, CI, and a placeholder widget hosted in the Windows 11 taskbar.
+- **plugin:** Write session usage readings for the app (#2)
+- **widget:** Taskbar widget states from the Figma mockup (#4)
+- **app:** Read plugin readings and feed the widget (#5)
+- **flyout:** Detail flyout above the widget (#6)
+- **app:** Weekly history chart and first-launch window (#7)
+- **app:** Single instance, start with Windows and context menu (#8)
+
+### Fixed
+
+- **build:** Bundle deskband11lib.dll from the crate sources (#3)
+
+### Maintenance
+
+- Initial repository setup
+- Check pull request titles (#1)
+- Release workflow with signed updates and provenance (#9)
+
