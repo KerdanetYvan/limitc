@@ -804,9 +804,9 @@ dependencies = [
 
 [[package]]
 name = "deskband11lib"
-version = "1.5.1"
+version = "1.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "39a05701f1c0a043e07e61b99364dbcafeceef70425d2a6e828bf748152cd3e7"
+checksum = "585f37302f3d0d7db537682d91ae0e008b03f34bc96e17803be3f982708c02fa"
 dependencies = [
  "libloading 0.9.1",
 ]
@@ -4316,9 +4316,9 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-deskband11lib"
-version = "1.5.1"
+version = "1.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21d86b4f113ff3b53c9184069d002a9a38ae70e7a6690cc2a31ebb54c5ff75b1"
+checksum = "fb3956ec5a834466e5d5f69e31d1930264b77add2e29e1a4dfcb9f786af05879"
 dependencies = [
  "deskband11lib",
  "log",
