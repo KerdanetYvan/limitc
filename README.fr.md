@@ -43,6 +43,10 @@ Au premier lancement, un panneau d'accueil s'ouvre au-dessus du widget et coche 
 
 L'installeur n'est pas encore signé : Microsoft Defender SmartScreen affiche un avertissement au premier lancement. Clique sur **Informations complémentaires**, puis **Exécuter quand même**. La signature est prévue après les premières releases.
 
+## Icônes de saison
+
+L'icône de LimitC change avec la saison : Halloween du 15 octobre au 2 novembre, Noël du 1er décembre au 1er janvier. Elle concerne les raccourcis du menu Démarrer et du bureau ainsi que la liste des applications ; le Gestionnaire des tâches garde l'icône classique. Windows peut mettre un moment à afficher le changement.
+
 ## Mises à jour
 
 - **App** : LimitC cherche une nouvelle version sur GitHub au démarrage puis une fois par jour, ou quand tu choisis « Rechercher des mises à jour » dans le menu du clic droit. Une pastille sur le widget et un bouton « Mettre à jour » dans le panneau te préviennent ; rien ne s'installe sans ton clic. « Installer et redémarrer » télécharge la mise à jour signée, l'installe et relance LimitC. La vérification automatique se désactive depuis le menu du clic droit (« Vérifier automatiquement »).
