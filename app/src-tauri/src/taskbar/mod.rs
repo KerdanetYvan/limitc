@@ -12,28 +12,28 @@
 #[cfg(windows)]
 mod input;
 
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Mutex;
 
 use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindow, WindowEvent};
 
-/// Préfixe du nom des fenêtres du widget (voir `widget_label`).
+/// Préfixe du nom des fenêtres du widget : le plugin les nomme `widget-1`, `widget-2`…
+#[cfg(windows)]
 const WIDGET_LABEL_PREFIX: &str = "widget";
 
-/// Numéro de la fenêtre du widget actuelle.
+/// Nom de la fenêtre du widget actuelle.
 ///
-/// Quand Explorer redémarre, Windows détruit la fenêtre accrochée à la barre sans que Tauri le
-/// sache : le nom reste réservé et une nouvelle fenêtre du même nom est refusée
-/// (« a webview with label `widget` already exists »). Chaque recréation prend donc un nom neuf.
+/// Le contrôleur du plugin donne un nom neuf à chaque recréation (après un redémarrage
+/// d'Explorer par exemple), car Tauri garde réservé le nom d'une fenêtre détruite par Windows.
 /// Voir https://github.com/airtaxi/Deskband11Lib/issues/3.
-static WIDGET_GENERATION: AtomicU32 = AtomicU32::new(0);
-
-fn widget_label(generation: u32) -> String {
-    format!("{WIDGET_LABEL_PREFIX}-{generation}")
-}
+static WIDGET_LABEL: Mutex<String> = Mutex::new(String::new());
 
 /// La fenêtre du widget actuellement affichée dans la barre, s'il y en a une.
 pub fn widget_window<R: Runtime>(app: &AppHandle<R>) -> Option<WebviewWindow<R>> {
-    app.get_webview_window(&widget_label(WIDGET_GENERATION.load(Ordering::Relaxed)))
+    let label = WIDGET_LABEL
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone();
+    app.get_webview_window(&label)
 }
 
 /// Largeur demandée à la barre, en pixels effectifs (SPEC §5).
@@ -156,7 +156,7 @@ pub fn start<R: Runtime>(
     })?;
 
     // Le contrôleur rappelle `create_widget_window` chaque fois que la barre détruit la fenêtre.
-    TaskbarWindowController::new(app, create_widget_window)
+    TaskbarWindowController::new(app, WIDGET_LABEL_PREFIX, create_widget_window)
         .options(TaskbarContentHostOptions {
             preferred_width: Some(PREFERRED_WIDTH),
             // Comme dans la barre de référence Figma (3:130) : à gauche, juste après le module météo.
@@ -177,12 +177,15 @@ pub fn start<R: Runtime>(
 }
 
 #[cfg(windows)]
-fn create_widget_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R>> {
-    let generation = WIDGET_GENERATION.fetch_add(1, Ordering::Relaxed) + 1;
-    log::info!("création de la fenêtre du widget n° {generation}");
+fn create_widget_window<R: Runtime>(
+    app: &AppHandle<R>,
+    label: &str,
+) -> tauri::Result<WebviewWindow<R>> {
+    log::info!("création de la fenêtre du widget « {label} »");
+    *WIDGET_LABEL.lock().unwrap_or_else(|e| e.into_inner()) = label.to_owned();
     let window = tauri_plugin_deskband11lib::taskbar_window_builder(
         app,
-        widget_label(generation),
+        label,
         WebviewUrl::App("index.html".into()),
     )
     .inner_size(PREFERRED_WIDTH, TASKBAR_HEIGHT)

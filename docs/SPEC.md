@@ -34,9 +34,9 @@ Claude Code ──► mod « limitc » ──► fichiers JSON locaux ──► 
 | Brique | Choix | Raison |
 |---|---|---|
 | Collecte | Mod Claude Code (plugin) | Données fournies par l'API officielle des mods |
-| App | Tauri 2 (≥ 2.12.5), Rust ≥ 1.90 | Léger, UI web fidèle à la maquette |
+| App | Tauri 2 (≥ 2.13), Rust ≥ 1.92 | Léger, UI web fidèle à la maquette |
 | UI | React + TypeScript + Vite, CSS Modules | Stack déjà maîtrisée |
-| Barre des tâches | `tauri-plugin-deskband11lib` 1.5.1 | Plugin Tauri qui héberge une webview dans la barre et la recrée au besoin |
+| Barre des tâches | `tauri-plugin-deskband11lib` 1.6.2 | Plugin Tauri qui héberge une webview dans la barre et la recrée au besoin |
 | État UI | React seul | Pas de bibliothèque d'état nécessaire |
 
 Alternative écartée : WinUI 3 / WPF en C#. Plus natif, mais impose un nouveau langage et la réécriture du design, sans fonctionnalité en plus pour ce projet.
