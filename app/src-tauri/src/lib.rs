@@ -1,6 +1,7 @@
 mod flyout;
 mod menu;
 mod onboarding;
+mod seasonal_icon;
 mod settings;
 mod taskbar;
 mod updater;
@@ -73,6 +74,7 @@ pub fn run() {
         .on_menu_event(menu::on_menu_event)
         .setup(|app| {
             menu::enable_autostart_once(app.handle());
+            seasonal_icon::start();
             // Avant le widget : sa page demande l'état dès son chargement.
             let initial = usage::start(app.handle());
             flyout::setup(app.handle())?;

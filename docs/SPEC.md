@@ -161,6 +161,16 @@ Fichier : <https://www.figma.com/design/S8iKqSLBR2D3QOPDXUK3r6/Claude-Usage-Task
 
 Exporter les icônes en SVG depuis Figma. Aucun logo Claude, Anthropic ou Windows.
 
+### Icônes de saison (décision du 24/12/2026)
+
+| Période (bornes comprises) | Icône | Nœud (48 px et plus) |
+|---|---|---|
+| 15 octobre au 2 novembre | Halloween | `38:5063` |
+| 1er décembre au 1er janvier | Noël | `36:3835` |
+| Le reste de l'année | Classique | `35:2929` |
+
+L'app vérifie la date locale au démarrage puis toutes les heures, et change l'icône de ses raccourcis (menu Démarrer, bureau) et de la liste des applications. `limitc.exe` (donc le Gestionnaire des tâches) et l'installeur gardent l'icône classique. Jamais en développement.
+
 ### Tokens (variables CSS)
 
 | Token | Sombre | Clair |

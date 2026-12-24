@@ -45,6 +45,10 @@ On first launch, a welcome panel opens above the widget and ticks these steps as
 
 The installer is not code-signed yet, so Microsoft Defender SmartScreen warns you on first launch. Click **More info**, then **Run anyway**. Signing is planned after the first releases.
 
+## Seasonal icons
+
+LimitC's icon follows the season: Halloween from 15 October to 2 November, Christmas from 1 December to 1 January. It applies to the Start menu and desktop shortcuts and to the installed apps list; Task Manager keeps the classic icon. Windows may take a while to show the change.
+
 ## Updates
 
 - **App**: LimitC checks GitHub for a new version at startup and once a day, or when you choose "Rechercher des mises à jour" in the right-click menu. A dot on the widget and a "Mettre à jour" button in the panel tell you; nothing installs without your click. "Installer et redémarrer" downloads the signed update, installs it and restarts LimitC. You can turn the automatic check off from the right-click menu ("Vérifier automatiquement").

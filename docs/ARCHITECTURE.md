@@ -29,6 +29,7 @@ Un mod Claude Code (hooks en JavaScript) qui, à chaque mesure de la session, é
 - `src/onboarding.rs` : premier lancement (SPEC §9). Sans limite connue au démarrage, ouvre le flyout épinglé dès que le widget est dans la barre ; commande « Aide » (README, via `tauri-plugin-opener`).
 
 - `src/menu.rs` : menu du clic droit (« Aide », « Lancer au démarrage », version, « Quitter ») et lancement au démarrage de Windows, activé une seule fois par défaut (jamais en développement).
+- `src/seasonal_icon.rs` : icône de saison (SPEC §6) : calendrier, puis `seasonal_icon/windows_shell.rs` qui change l'icône des raccourcis et de la liste des applications.
 - `src/settings.rs` : réglages persistants dans `<LOCALAPPDATA>\LimitC\settings.json` (lancement au démarrage, vérification automatique, version écartée par « Plus tard »).
 - `src/updater.rs` : mise à jour (SPEC §14) avec `tauri-plugin-updater` : vérification au démarrage puis toutes les 24 h, et à la demande ; état envoyé aux pages (`update://state`) ; commandes du panneau (installer, réessayer, plus tard, fermer, voir sur GitHub). Seule connexion réseau de l'app : `latest.json` et l'installeur sur GitHub.
 - `src/lib.rs` : assemblage ; instance unique (`tauri-plugin-single-instance`) : relancer LimitC ouvre le flyout de l'instance en cours.
