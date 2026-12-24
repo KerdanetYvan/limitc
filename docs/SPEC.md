@@ -157,6 +157,7 @@ Fichier : <https://www.figma.com/design/S8iKqSLBR2D3QOPDXUK3r6/Claude-Usage-Task
 | Bandeaux de mise à jour | `22:908` |
 | Icône « limite épuisée » | `9:618` |
 | Icône « attente » (prise débranchée) | `16:858` |
+| Icône de l'application, classique | `35:2929` (48 px et plus) ; `38:5887`, `38:5985`, `38:6083` (16, 24, 32 px) |
 
 Exporter les icônes en SVG depuis Figma. Aucun logo Claude, Anthropic ou Windows.
 
