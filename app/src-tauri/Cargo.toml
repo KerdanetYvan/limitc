@@ -6,7 +6,7 @@ authors = ["Yvan Kerdanet"]
 license = "MIT"
 repository = "https://github.com/KerdanetYvan/limitc"
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.92"
 publish = false
 
 [lib]
@@ -19,7 +19,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2.7", features = [] }
 
 [dependencies]
-tauri = { version = "2.12.5", features = [] }
+tauri = { version = "2.13", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-log = "2"
@@ -33,9 +33,9 @@ tauri-plugin-updater = "2"
 tokio = { version = "1", features = ["time"] }
 
 [target.'cfg(windows)'.dependencies]
-tauri-plugin-deskband11lib = "1.5.1"
+tauri-plugin-deskband11lib = "1.6.2"
 windows-registry = "0.101"
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.101", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 codegen-units = 1
